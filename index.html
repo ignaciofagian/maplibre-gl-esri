@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>maplibre-gl-esri: ArcGIS symbology and services in MapLibre GL JS</title>
+    <meta name="description" content="Live demos of maplibre-gl-esri: ArcGIS renderers, CIM symbols, labels and legends, MapServer dynamic layers with identify, and tiled feature loading in MapLibre GL JS." />
+    <style>
+      :root { color-scheme: light dark; --fg: #1f2933; --muted: #52606d; --bg: #fff; --card: #f5f7fa; --border: #d9e2ec; --accent: #2563eb; }
+      @media (prefers-color-scheme: dark) { :root { --fg: #e4e7eb; --muted: #9aa5b1; --bg: #111418; --card: #1b2027; --border: #2d343c; --accent: #7aa2f7; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+      main { max-width: 1080px; margin: 0 auto; padding: 48px 20px 64px; }
+      h1 { font-size: 2.2rem; margin: 0 0 8px; }
+      .lead { color: var(--muted); font-size: 1.1rem; max-width: 720px; margin: 0 0 20px; }
+      .links { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+      .links a { padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; color: var(--fg); text-decoration: none; font-weight: 600; }
+      .links a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+      .card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; transition: transform 0.15s, border-color 0.15s; }
+      .card:hover, .card:focus-visible { transform: translateY(-2px); border-color: var(--accent); }
+      .card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border-bottom: 1px solid var(--border); }
+      .card div { padding: 14px 16px 18px; }
+      .card h2 { font-size: 1.05rem; margin: 0 0 6px; font-family: ui-monospace, monospace; }
+      .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+      .open { display: inline-block; margin-top: 10px; color: var(--accent); font-weight: 600; }
+      footer { margin-top: 40px; color: var(--muted); font-size: 0.9rem; }
+      code { font-family: ui-monospace, monospace; font-size: 0.9em; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>maplibre-gl-esri</h1>
+      <p class="lead">
+        ArcGIS symbology and services in MapLibre GL JS: the layer's own renderers, Esri and CIM symbols,
+        labels and legends as MapLibre styles, MapServer dynamic layers with identify, and fast tiled
+        loading of FeatureServer and MapServer features. No runtime dependencies.
+      </p>
+      <nav class="links">
+        <a class="primary" href="https://github.com/ignaciofagian/maplibre-gl-esri">★ Star on GitHub</a>
+        <a href="https://github.com/ignaciofagian/maplibre-gl-esri#readme">Documentation</a>
+      </nav>
+      <section class="grid">
+        <a class="card" href="./maplibre-gl-esri-renderers/">
+          <img src="./images/renderers-world-regions.png" alt="World Regions drawn by MapLibre with its ArcGIS renderer and legend" loading="lazy" />
+          <div>
+            <h2>renderers</h2>
+            <p>An ArcGIS layer's renderer, symbols and labels converted to MapLibre style layers, with its legend. Toggle against the server's own image to compare.</p>
+            <span class="open">Open demo →</span>
+          </div>
+        </a>
+        <a class="card" href="./maplibre-gl-esri-dynamic/">
+          <img src="./images/dynamic-identify.png" alt="An identify result on a MapServer dynamic layer" loading="lazy" />
+          <div>
+            <h2>dynamic</h2>
+            <p>A MapServer drawn through <code>export</code>, as tiles or one image per view, with sublayer toggles and click-to-identify.</p>
+            <span class="open">Open demo →</span>
+          </div>
+        </a>
+        <a class="card" href="./maplibre-gl-esri-features/">
+          <img src="./images/features-counties.png" alt="More than 3,000 counties loaded by tiles" loading="lazy" />
+          <div>
+            <h2>features</h2>
+            <p>Thousands of features loaded by tiles as quantized PBF, cached per zoom tier, and drawn with the layer's own symbology.</p>
+            <span class="open">Open demo →</span>
+          </div>
+        </a>
+      </section>
+      <footer>
+        Every demo accepts your own public service: add <code>?layer=&lt;layer URL&gt;</code> (renderers, features)
+        or <code>?service=&lt;MapServer URL&gt;</code> (dynamic) to the address. MIT licensed.
+      </footer>
+    </main>
+  </body>
+</html>
