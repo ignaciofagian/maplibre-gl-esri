@@ -2,9 +2,17 @@
 
 ## Do these packages load features from ArcGIS?
 
-No. `maplibre-gl-esri-renderers` converts styling only; the features can come from a GeoJSON query
-(`<layer>/query?...&f=geojson`), a vector tile service, or another plugin. `maplibre-gl-esri-dynamic`
-displays images that the server draws, and does not load features except through `identify`.
+`maplibre-gl-esri-features` does: it loads the features in view into a GeoJSON source, by tiles.
+`maplibre-gl-esri-renderers` converts styling only; the features can come from
+`maplibre-gl-esri-features`, a GeoJSON query (`<layer>/query?...&f=geojson`) or a vector tile
+service. `maplibre-gl-esri-dynamic` displays images that the server draws, and does not load
+features except through `identify`. See [Feature layers](./feature-layers.md).
+
+## A single GeoJSON query or maplibre-gl-esri-features?
+
+A single query with `f=geojson` is simplest for small layers. For layers with thousands of
+features or detailed geometries, `maplibre-gl-esri-features` loads only the view, generalized to
+the zoom level, as quantized PBF, and reuses what it has already loaded.
 
 ## Which MapLibre versions are supported?
 
@@ -40,6 +48,7 @@ Yes. `layerToStyle`, `drawingInfoToStyle`, `legend`, `sqlToFilter` and `scaleToZ
 browser dependency, so a style can be generated on a server or at build time. Only
 `addStyleImages` needs a map. Likewise, `identify` and `esriToGeoJSON` run in Node.js; `identify`
 needs an object with the `IdentifyMap` methods instead of a real map.
+`decodeFeatureCollection`, `featuresToGeoJSON` and `tierForZoom` also run in Node.js.
 
 ## Tiles or a single image for a dynamic service?
 
@@ -54,5 +63,6 @@ Pass the token in the `token` option of any operation. See
 
 ## Are FeatureServer layers supported?
 
-For styling, yes: a FeatureServer layer resource has the same `drawingInfo` as a MapServer layer.
-The `export` and `identify` operations of `maplibre-gl-esri-dynamic` are MapServer operations.
+For styling and for loading features, yes: a FeatureServer layer resource has the same
+`drawingInfo` as a MapServer layer, and both support `query`. The `export` and `identify`
+operations of `maplibre-gl-esri-dynamic` are MapServer operations.

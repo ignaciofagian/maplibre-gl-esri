@@ -191,6 +191,28 @@ describe('land use: hatched in the plain drawingInfo, hatches disabled in CIM', 
     expect(result.items.every((item) => (item as LegendEntry).svg.startsWith('<svg '))).toBe(true);
   });
 
+  it('with a scale, each class shows the symbol it draws there', () => {
+    const far = legend(landUseCim as EsriDrawingInfo, { scale: 200000 });
+    expect(far.items.map((item) => [(item as LegendEntry).label, fills(item)[0]])).toEqual(
+      expected.map(([label, color]) => [label, label === 'Commercial' || label === 'Mixed use' ? 'rgba(255, 79, 79, 1)' : color]),
+    );
+    expect((far.items[1] as LegendEntry).swatch.shapes).toEqual([expect.objectContaining({ type: 'rect', fill: { type: 'color', color: 'rgba(255, 79, 79, 1)' } })]);
+    expect(legend(landUseCim as EsriDrawingInfo, { scale: 50000 }).items.map((item) => fills(item)[0])).toEqual(expected.map(([, color]) => color));
+  });
+
+  it('with a scale, a class that draws nothing there is left out', () => {
+    const renderer: EsriRenderer = {
+      type: 'uniqueValue',
+      field1: 'CODE',
+      uniqueValueInfos: [
+        { value: 1, label: 'Near', symbol: { type: 'CIMSymbolReference', symbol: { type: 'CIMPolygonSymbol', symbolLayers: [{ type: 'CIMSolidFill', color: [0, 0, 0, 255] }] }, minScale: 10000 } },
+        { value: 2, label: 'Always', symbol: fill([0, 0, 255, 255]) },
+      ],
+    };
+    expect(labels(legend({ renderer }, { scale: 50000 }).items)).toEqual(['Always']);
+    expect(labels(of(renderer).items)).toEqual(['Near', 'Always']);
+  });
+
   it('the plain drawingInfo: the hatched classes as patterns', () => {
     const result = legend(landUse as EsriDrawingInfo);
     expect(result.items.map((item) => (item as LegendEntry).label)).toEqual(expected.map(([label]) => label));

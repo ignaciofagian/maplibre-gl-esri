@@ -6,7 +6,8 @@ publishes.
 The package converts the `drawingInfo` of an ArcGIS layer (`<MapServer|FeatureServer>/<layer>?f=json`)
 into MapLibre style layers and the images they reference. It covers renderers, visual variables,
 Esri and ArcGIS Pro (CIM) symbols, labels, scale ranges and definition expressions, and it builds a
-legend from the same symbols. It has no runtime dependencies and runs in the browser and in Node.js.
+legend from the same symbols. Classes that switch to an alternate symbol at other scales draw each
+symbol at its own zooms. It has no runtime dependencies and runs in the browser and in Node.js.
 
 The package only produces styling. The features can come from any source: a GeoJSON query, a
 vector tile service, or another plugin that loads ArcGIS data.
@@ -79,7 +80,7 @@ The features must include the fields that the renderer and the labels use, so re
 | `layerToStyle(layer, options)` | Converts a layer resource, including its scale range and definition expression. |
 | `drawingInfoToStyle(drawingInfo, options)` | Converts only a `drawingInfo` object. |
 | `addStyleImages(map, images)` | Adds the patterns and icons that the style layers reference. |
-| `legend(layer, options?)` | Describes what the renderer draws, with SVG swatches. |
+| `legend(layer, options?)` | Describes what the renderer draws, with SVG swatches: each class's primary symbol, or with `scale` the one it draws at that scale. |
 | `swatchToSvg(swatch)` | Renders a legend swatch as a standalone SVG document. |
 | `sqlToFilter(where)` | Converts an ArcGIS SQL `where` clause into a MapLibre filter. |
 | `scaleToZoom(scale)` | Converts an ArcGIS scale denominator into a MapLibre zoom level. |

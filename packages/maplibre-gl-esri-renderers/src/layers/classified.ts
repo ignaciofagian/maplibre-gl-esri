@@ -9,6 +9,9 @@ const LAYER_TYPES: Record<PartKind, LayerType> = { fill: 'fill', pattern: 'fill'
 // Drawing order: areas under lines, lines under markers, text on top.
 const KIND_ORDER: PartKind[] = ['fill', 'pattern', 'line', 'circle', 'icon', 'text'];
 
+/** Sorts groups of parts into drawing order. */
+export const byKind = (a: { kind: PartKind }, b: { kind: PartKind }): number => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind);
+
 /** The parts of every class that one layer draws: same kind, role and fixed properties. */
 export interface PartGroup {
   key: string;
@@ -35,7 +38,7 @@ export const groupParts = (symbols: Part[][]): PartGroup[] => {
       groups.set(key, group);
     }
   });
-  return [...groups.values()].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
+  return [...groups.values()].sort(byKind);
 };
 
 const same = (a: Constant, b: Constant): boolean => JSON.stringify(a) === JSON.stringify(b);

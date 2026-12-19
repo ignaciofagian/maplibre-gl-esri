@@ -1,12 +1,13 @@
 # API reference
 
-This reference lists every export of both packages, as defined in each package's `src/index.ts`.
-All functions are synchronous unless their return type is a `Promise`. Neither package imports
+This reference lists every export of the packages, as defined in each package's `src/index.ts`.
+All functions are synchronous unless their return type is a `Promise`. No package imports
 MapLibre: where a map is expected, the parameter type describes only the methods the package
 calls, and any MapLibre GL JS map from version 4 satisfies it.
 
 - [maplibre-gl-esri-renderers](#maplibre-gl-esri-renderers)
 - [maplibre-gl-esri-dynamic](#maplibre-gl-esri-dynamic)
+- [maplibre-gl-esri-features](#maplibre-gl-esri-features)
 
 ## maplibre-gl-esri-renderers
 
@@ -116,6 +117,7 @@ Describes what the layer's renderer draws. See [Legend](./legend.md) for a full 
 | `geometry` | `LegendGeometry` | The layer's `geometryType`, otherwise inferred per symbol | Swatch shape: `'point'`, `'line'` or `'polygon'`. |
 | `size` | `number` | `20` | Swatch width and height in CSS pixels. |
 | `maxSize` | `number` | `48` | Largest swatch side; larger markers are scaled down. |
+| `scale` | `number` | | A scale denominator: each class shows the symbol it draws at that scale, and classes that draw nothing there are left out. By default, each class's primary symbol. |
 | `text` | `Partial<LegendText>` | | Words the legend writes itself. |
 
 ### `LegendText`
@@ -250,13 +252,14 @@ They describe input only, and accept the JSON returned by ArcGIS Server.
 | `EsriDrawingInfo` | `renderer`, `transparency`, `labelingInfo`, `showLabels`. |
 | `EsriRenderer` | `SimpleRenderer \| UniqueValueRenderer \| ClassBreaksRenderer \| HeatmapRenderer \| OtherRenderer`. |
 | `UniqueValueInfo`, `UniqueValueClass`, `ClassBreakInfo` | Renderer classes. |
+| `ClassSymbols` | A class's `symbol` and its `alternateSymbols`, the CIM symbols it switches to at other scales. |
 | `VisualVariable` | `ColorInfo \| OpacityInfo \| SizeInfo \| RotationInfo`, with `VisualVariableStop`. |
 | `EsriLegendOptions` | A renderer's or visual variable's `legendOptions`. |
 | `LabelClass` | One entry of `labelingInfo`. |
 | `RendererSymbol` | `EsriSymbol \| CIMSymbolReference`. |
 | `EsriSymbol` | `SimpleLineSymbol \| SimpleFillSymbol \| PictureFillSymbol \| SimpleMarkerSymbol \| PictureMarkerSymbol \| TextSymbol`. |
 | `EsriColor`, `EsriFont` | Colors as `[r, g, b, a]` (0 to 255) and fonts of Esri symbols. |
-| `CIMSymbolReference`, `CIMSymbol`, `CIMTextSymbol`, `CIMSymbolLayer` | CIM symbols and their layers. |
+| `CIMSymbolReference`, `CIMSymbol`, `CIMTextSymbol`, `CIMSymbolLayer` | CIM symbols and their layers. A `CIMSymbolReference` may carry the `minScale` and `maxScale` it draws between. |
 | `CIMColor`, `CIMGeometry`, `CIMCurve`, `CIMMarkerGraphic`, `CIMMarkerPlacement`, `CIMGeometricEffect`, `CIMPrimitiveOverride` | CIM building blocks. |
 
 ## maplibre-gl-esri-dynamic
@@ -415,4 +418,170 @@ Structural types for the parts of a MapLibre map the package uses:
 |---|---|
 | `EsriGeometry` | `EsriPoint \| EsriMultipoint \| EsriPolyline \| EsriPolygon`, with `EsriPosition`. |
 | `EsriIdentifyResponse`, `EsriIdentifyResult`, `EsriError` | Raw responses of the REST API. |
+| `GeoJSONGeometry` | `GeoJSONPoint \| GeoJSONMultiPoint \| GeoJSONLineString \| GeoJSONMultiLineString \| GeoJSONPolygon \| GeoJSONMultiPolygon`, with `Position`. |
+
+## maplibre-gl-esri-features
+
+```ts
+import { FeatureLayerSource, tierForZoom, decodeFeatureCollection, featuresToGeoJSON, ArcGISError } from 'maplibre-gl-esri-features';
+```
+
+### `FeatureLayerSource`
+
+```ts
+class FeatureLayerSource {
+  constructor(url: string, options?: FeatureLayerSourceOptions);
+  readonly url: string;
+  get loading(): boolean;
+  addTo(map: FeatureMap, sourceId: string): this;
+  setOptions(options: QueryOptions): this;
+  refresh(): void;
+  remove(): void;
+}
+```
+
+Fills a GeoJSON source with the features of a FeatureServer or MapServer layer in view. `url` is
+the layer URL (`.../FeatureServer/0`, `.../MapServer/2`); trailing slashes are removed. See
+[Feature layers](./feature-layers.md).
+
+| Member | Description |
+|---|---|
+| `url` | The layer URL, without trailing slashes. |
+| `loading` | `true` while tiles of the view, or the layer's description, are loading. |
+| `addTo(map, sourceId)` | Fills the GeoJSON source `sourceId`, adding an empty one when the map has none, and loads the view now and after every `moveend`. Call it after the style has loaded. If the instance was already on a map, it is removed from it first. |
+| `setOptions(options)` | Merges query options into the current ones, clears the cache and loads the view again. |
+| `refresh()` | Clears the cache and loads the view again. |
+| `remove()` | Cancels pending requests, stops following the map and empties the source. The source itself stays on the map. |
+
+### `FeatureLayerSourceOptions`
+
+Extends [`QueryOptions`](#queryoptions) and [`TierOptions`](#tieroptions) with:
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `layerInfo` | `LayerInfo` | Requested from `<url>?f=json` | The layer's description, when it is already available. |
+| `format` | `QueryFormat \| 'auto'` | `'auto'` | `'auto'`: PBF when the layer lists it, otherwise GeoJSON; a failed PBF query falls back to GeoJSON. `'pbf'` and `'geojson'` force a format. |
+| `concurrency` | `number` | `8` | Tile queries at a time. |
+| `pageSize` | `number` | The layer's `maxRecordCount` | Records per page, for layers that support pagination. |
+| `maxFeatures` | `number` | `250000` | Features the cache holds before it removes the least recently used tiles. Tiles in the source are kept. |
+| `throttle` | `number` | `250` | Least milliseconds between two updates of the source while tiles arrive. |
+| `signal` | `AbortSignal` | | Aborting it removes the loader, as `remove()` does. |
+| `onLoading` | `() => void` | | Called when a load of the view starts. |
+| `onLoad` | `(stats: LoadStats) => void` | | Called when every tile of the view has loaded or failed and the source has been updated. |
+| `onError` | `(error: unknown) => void` | `console.error` | Receives failed requests. Cancelled requests are not failures. |
+
+### `QueryOptions`
+
+The parameters sent with every tile query.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `where` | `string` | `'1=1'` | A SQL `where` clause. |
+| `outFields` | `readonly string[] \| '*'` | None | Fields to return besides the object id. |
+| `timeExtent` | `TimeValue` | | An instant or an extent, for time-aware layers. |
+| `token` | `string` | | Sent as the `token` parameter. |
+| `params` | `Readonly<Record<string, ParamValue>>` | | Any other query parameter; overrides those the package sets. |
+
+```ts
+type QueryFormat = 'pbf' | 'geojson';
+type TimeInstant = number | Date; // epoch milliseconds or a date
+type TimeValue = TimeInstant | readonly [TimeInstant | null, TimeInstant | null]; // null: open end
+type ParamValue = string | number | boolean;
+```
+
+### `TierOptions`
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `minZoom` | `number` | `0` | The lowest tier; views below it query this tier. |
+| `maxZoom` | `number` | `16` | The highest tier; views above it reuse its tiles. |
+| `tileSize` | `number` | `512` | The side of a query tile in CSS pixels, a power of two. |
+
+### `LoadStats`
+
+| Property | Type | Description |
+|---|---|---|
+| `tier` | `number` | The tier that was loaded. |
+| `tiles` | `number` | Tiles that cover the view. |
+| `loaded` | `number` | Tiles fetched from the server. |
+| `cached` | `number` | Tiles of the view that were already cached. |
+| `failed` | `number` | Tiles whose query failed. |
+| `requests` | `number` | Query requests, pages included. |
+| `bytes` | `number` | Size of the responses. |
+| `features` | `number` | Features in the source. |
+| `ms` | `number` | Milliseconds from the first tile requested to the last. |
+
+### `tierForZoom(zoom, options?)`
+
+```ts
+function tierForZoom(zoom: number, options?: TierOptions): number;
+```
+
+The tier a map zoom level queries: the zoom rounded down, within `minZoom` and `maxZoom`.
+
+### `decodeFeatureCollection(bytes)`
+
+```ts
+function decodeFeatureCollection(bytes: Uint8Array): PbfFeatureResult;
+```
+
+Decodes the response of a `query` with `f=pbf` (Esri's `esriPBuffer.FeatureCollectionPBuffer`).
+Throws on a malformed buffer.
+
+`PbfFeatureResult`:
+
+| Property | Type | Description |
+|---|---|---|
+| `objectIdFieldName` | `string` | The object id field. |
+| `geometryType` | `number` | `0` point, `1` multipoint, `2` polyline, `3` polygon. |
+| `exceededTransferLimit` | `boolean` | Whether the server left features out. |
+| `hasZ`, `hasM` | `boolean` | Whether the coordinates carry z and m values. |
+| `wkid` | `number \| undefined` | The spatial reference of the coordinates. |
+| `transform` | `{ originPosition: number; scale: [x, y, z]; translate: [x, y, z] } \| undefined` | The quantization transform, when the query was quantized. |
+| `fields` | `string[]` | Field names, in attribute order. |
+| `features` | `Array<{ attributes: Array<{ value: string \| number \| boolean \| null; index?: number }>; geometry?: { lengths: number[]; coords: number[] } }>` | Attribute values and delta-encoded integer coordinates. |
+
+### `featuresToGeoJSON(result, options?)`
+
+```ts
+function featuresToGeoJSON(result: PbfFeatureResult, options?: { tolerance?: number }): GeoJSONFeature[];
+```
+
+Converts a decoded response into GeoJSON features, with the object id as `id`. Web Mercator
+coordinates are converted to longitude and latitude; other spatial references are kept. With a
+`tolerance`, in units of the spatial reference, lines and rings are simplified with
+Douglas–Peucker. Rings are oriented as RFC 7946 requires. Features whose geometry is empty are
+dropped.
+
+### `ArcGISError`
+
+```ts
+class ArcGISError extends Error {
+  constructor(error: EsriError);
+  readonly code: number;
+  readonly details: string[];
+}
+```
+
+Passed to `onError` when ArcGIS Server answers with an error object. The message is
+`ArcGIS error <code>: <message>` and its `name` is `'ArcGISError'`. Codes 498 and 499 are an
+invalid and a missing token.
+
+### Map types
+
+| Type | Description |
+|---|---|
+| `FeatureMap` | `getBounds(): Bounds`, `getZoom()`, `getSource(id)`, `addSource(id, { type: 'geojson', data })`, `on('moveend')`, `off('moveend')`. |
+| `UpdatableGeoJSONSource` | `setData(data)`, and optionally `updateData(diff: FeatureDiff)`. |
+| `FeatureDiff` | `{ remove: (number \| string)[]; add: GeoJSONFeature[] }`, the diff by feature id sent to `updateData`. |
+| `Bounds` | `getWest()`, `getSouth()`, `getEast()`, `getNorth()`. |
+
+### ArcGIS and GeoJSON types
+
+| Type | Description |
+|---|---|
+| `LayerInfo` | The parts of a layer description the loader reads: `objectIdField`, `fields`, `maxRecordCount`, `supportedQueryFormats`, `supportsCoordinatesQuantization`, `advancedQueryCapabilities.supportsPagination`. |
+| `EsriField` | `name` and `type` of a field. |
+| `EsriError` | `code`, `message` and `details` of an error answer. |
+| `GeoJSONFeature`, `GeoJSONFeatureCollection` | Features as the package builds them: `id` is the object id. |
 | `GeoJSONGeometry` | `GeoJSONPoint \| GeoJSONMultiPoint \| GeoJSONLineString \| GeoJSONMultiLineString \| GeoJSONPolygon \| GeoJSONMultiPolygon`, with `Position`. |

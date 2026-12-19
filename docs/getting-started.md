@@ -1,8 +1,8 @@
 # Getting started
 
-This guide builds a single map that uses both packages: a MapServer dynamic service as the
-background, and a feature layer drawn by MapLibre with the symbology defined in ArcGIS. The two
-packages are independent; each section can be used on its own.
+This guide builds a single map that uses the three packages: a MapServer dynamic service as the
+background, a feature layer drawn by MapLibre with the symbology defined in ArcGIS, and a large
+layer loaded by tiles. The packages are independent; each section can be used on its own.
 
 ## Requirements
 
@@ -15,19 +15,21 @@ packages are independent; each section can be used on its own.
 ## Installation
 
 ```sh
-npm install maplibre-gl maplibre-gl-esri-renderers maplibre-gl-esri-dynamic
+npm install maplibre-gl maplibre-gl-esri-renderers maplibre-gl-esri-dynamic maplibre-gl-esri-features
 ```
 
-Without a bundler, load the UMD builds. They expose the globals `maplibreGlEsriRenderers` and
-`maplibreGlEsriDynamic`:
+Without a bundler, load the UMD builds. They expose the globals `maplibreGlEsriRenderers`,
+`maplibreGlEsriDynamic` and `maplibreGlEsriFeatures`:
 
 ```html
 <script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/maplibre-gl-esri-renderers/dist/maplibre-gl-esri-renderers.umd.cjs"></script>
 <script src="https://unpkg.com/maplibre-gl-esri-dynamic/dist/maplibre-gl-esri-dynamic.umd.cjs"></script>
+<script src="https://unpkg.com/maplibre-gl-esri-features/dist/maplibre-gl-esri-features.umd.cjs"></script>
 <script>
   const { layerToStyle, addStyleImages } = maplibreGlEsriRenderers;
   const { DynamicMapLayer, identify } = maplibreGlEsriDynamic;
+  const { FeatureLayerSource } = maplibreGlEsriFeatures;
 </script>
 ```
 
@@ -116,8 +118,41 @@ Points to note:
 - Passing a `beforeId` to `map.addLayer` keeps the converted layers in drawing order relative to
   other layers. In this example the feature layer is drawn below the dynamic image, so the
   `DynamicMapLayer` must have been added first.
+- A single GeoJSON query suits small layers. For layers with many or detailed features, load them
+  by tiles, as in the next step.
 
-## 4. Identify features on click
+## 4. Load a large layer by tiles
+
+`FeatureLayerSource` fills a GeoJSON source with the features in view. It queries the layer by
+tiles, as quantized PBF when the server supports it, and keeps the tiles in a cache per zoom tier.
+The style layers are converted as in step 3, from the same layer description.
+
+```ts
+import { FeatureLayerSource } from 'maplibre-gl-esri-features';
+
+const countiesUrl = 'https://sampleserver6.arcgisonline.com/arcgis/rest/services/Census/MapServer/2';
+
+map.on('load', async () => {
+  const info = await fetch(`${countiesUrl}?f=json&returnAdvancedSymbols=true`).then((response) => response.json());
+
+  // addTo adds an empty GeoJSON source when the map has none with this id.
+  new FeatureLayerSource(countiesUrl, {
+    layerInfo: info,
+    outFields: ['NAME'],
+    onLoad: ({ features, ms }) => console.log(`${features} counties in ${ms} ms`),
+  }).addTo(map, 'counties');
+
+  const { layers, images } = layerToStyle(info, { source: 'counties', id: 'counties', labels: false });
+  await addStyleImages(map, images);
+  for (const styleLayer of layers) map.addLayer(styleLayer, 'usa');
+});
+```
+
+Only the object id and the fields in `outFields` are returned, so request every field that the
+renderer and the labels use. See [Feature layers](./feature-layers.md) for tiers, the cache,
+filters and the loader's limitations.
+
+## 5. Identify features on click
 
 ```ts
 import { identify } from 'maplibre-gl-esri-dynamic';
@@ -132,7 +167,7 @@ map.on('click', async (event) => {
 
 See [Identify](./identify.md) for tolerances, layer options and cancellation.
 
-## 5. Build a legend
+## 6. Build a legend
 
 `legend` takes the same layer resource as `layerToStyle`. Run this inside the `load` handler of
 step 3, after `layer` has been fetched.
@@ -162,7 +197,8 @@ services:
 npm install
 npm run dev -w maplibre-gl-esri-renderers
 npm run dev -w maplibre-gl-esri-dynamic
+npm run dev -w maplibre-gl-esri-features
 ```
 
-The renderers example accepts another layer with `?layer=<layer URL>`, and the dynamic example
-another service with `?service=<MapServer URL>`.
+The renderers and features examples accept another layer with `?layer=<layer URL>`, and the
+dynamic example another service with `?service=<MapServer URL>`.

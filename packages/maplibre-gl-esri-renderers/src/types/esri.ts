@@ -158,15 +158,20 @@ export interface SimpleRenderer extends RendererBase {
   label?: string;
 }
 
-export interface UniqueValueInfo {
-  value: string | number;
-  label?: string;
+/** A renderer class's symbol, and the ones it switches to at other scales. */
+export interface ClassSymbols {
   symbol?: RendererSymbol | null;
+  /** The first of `symbol` and these whose scale range holds the map scale is drawn. */
+  alternateSymbols?: CIMSymbolReference[];
 }
 
-export interface UniqueValueClass {
+export interface UniqueValueInfo extends ClassSymbols {
+  value: string | number;
   label?: string;
-  symbol?: RendererSymbol | null;
+}
+
+export interface UniqueValueClass extends ClassSymbols {
+  label?: string;
   /** Each entry is one combination of field values. */
   values?: Array<Array<string | number>>;
 }
@@ -185,11 +190,10 @@ export interface UniqueValueRenderer extends RendererBase {
   uniqueValueGroups?: Array<{ heading?: string; classes?: UniqueValueClass[] }>;
 }
 
-export interface ClassBreakInfo {
+export interface ClassBreakInfo extends ClassSymbols {
   classMinValue?: number;
   classMaxValue: number;
   label?: string;
-  symbol?: RendererSymbol | null;
 }
 
 export interface ClassBreaksRenderer extends RendererBase {

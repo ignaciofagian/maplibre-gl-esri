@@ -91,6 +91,32 @@ CIM symbols are the symbol model of ArcGIS Pro. The conversion supports:
 - CIM 1.x fills and strokes with a solid pattern (`CIMFill` and `CIMFilledStroke` with
   `CIMSolidPattern`), as older services publish them.
 
+## Scale-dependent symbols
+
+In ArcGIS Pro, a class of a unique value or class breaks renderer can switch to a different symbol
+at other scales. The class's primary symbol and each of its `alternateSymbols` are CIM symbol
+references with their own `minScale` and `maxScale`. At a given scale, ArcGIS draws the first of
+them, primary symbol first, whose range contains the scale, and draws nothing for the class when no
+range contains it. A `minScale` or `maxScale` of 0, or none, leaves that end of the range open. The
+symbol of a simple renderer and the default symbol have no alternates, but their own scale range
+applies in the same way. These scale ranges are only returned with `returnAdvancedSymbols=true`.
+
+The conversion follows the same rule. It splits the renderer's classes into scale bands:
+
+- Classes whose symbol never changes are drawn by the same layers as without alternate symbols,
+  with the same ids and no zoom limits.
+- Classes that switch symbol get one set of layers per range of scales in which each of them draws
+  a single symbol, with `minzoom` and `maxzoom` converted with `scaleToZoom`. Neighboring ranges
+  that draw the same symbols are merged. These layers have ids of the form
+  `<id>-scale<n>-<kind>-<n>`.
+
+Only the classes that switch symbol multiply layers. The layers of all bands are returned in
+drawing order (fills, patterns, lines, markers, then labels), visual variables apply in every band,
+and the layer's own scale range further limits the zooms of every layer. Labels are not affected.
+
+The legend shows each class's primary symbol by default. With the `scale` option it shows the
+symbol each class draws at that scale; see [Legend](./legend.md#scale-dependent-symbols).
+
 ## CIM symbols and `returnAdvancedSymbols`
 
 Services published from ArcGIS Pro describe their symbols in two ways. The plain `?f=json`

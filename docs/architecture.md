@@ -1,9 +1,9 @@
 # Architecture
 
-This document describes how the two packages are organized internally, for contributors. Users of
+This document describes how the packages are organized internally, for contributors. Users of
 the packages do not need it.
 
-Both packages follow the same principles:
+All packages follow the same principles:
 
 - Small pure functions, one module per concern, and no runtime dependencies.
 - No import of MapLibre. Where a map is needed, a structural interface describes the methods used.
@@ -74,8 +74,17 @@ then aligns the parts of every class by kind and position, and builds one style 
 with each property set to `select(valuesOfEachClass, fallbackValue)`. When every class has the same value, the
 property is a constant.
 
-Visual variables (`src/layers/visual-variables.ts`) are applied afterwards, overriding the relevant
-properties of the classified layers.
+Renderer converters actually return a `ScaledClassifier`, whose classes hold each symbol with
+the scale range it draws in: the primary symbol and its `alternateSymbols`
+(`src/symbols/scaled.ts`). `src/layers/scale-bands.ts` splits it into scale bands, each a plain
+`Classifier` with a zoom range. The classes whose symbol never changes share one band without zoom
+limits, which keeps the layer ids of renderers without alternate symbols; the classes that switch
+symbol get one band per range of scales. Each band goes through `classified.ts`, and the layers of
+all bands are sorted into drawing order. The legend uses the same helpers to pick each class's
+symbol at its `scale` option.
+
+Visual variables (`src/layers/visual-variables.ts`) are applied afterwards, in every band,
+overriding the relevant properties of the classified layers.
 
 ### Registries
 
@@ -166,6 +175,46 @@ the image source with `updateImage`, and revokes the previous object URL.
 
 The image size is derived from the extent and the zoom rather than the canvas, so that rotated
 and pitched views, whose bounds are larger than the canvas, are requested at the map's resolution.
+
+## maplibre-gl-esri-features
+
+### Pipeline
+
+```
+map moveend
+  -> tiles of the view at the tier (src/tiles)        nearest to the center first
+  -> task queue (src/source/queue.ts)                 concurrency limit, cancellation
+       -> tile query (src/query)                      PBF or GeoJSON, page after page
+            -> PBF decoder (src/pbf)                  FeatureCollectionPBuffer to GeoJSON
+  -> tile cache (src/cache/tile-cache.ts)             per tier, LRU by feature count
+  -> merge by object id (src/cache/merge.ts)          the finest tier wins
+  -> diff or full data (src/source/diff.ts)           updateData or setData, throttled
+```
+
+| Concern | Module |
+|---|---|
+| Shared parameters (`time`, `token`, `params`) | `src/core/params.ts` |
+| Requests, `ArcGISError`, GET or POST by length | `src/core/request.ts` |
+| Web Mercator math | `src/core/mercator.ts` |
+| Tiers and the tiles of a view | `src/tiles/tier.ts`, `src/tiles/tile.ts` |
+| Query parameters and quantization | `src/query/params.ts`, `src/query/quantization.ts` |
+| A tile's features, with pagination | `src/query/load-tile.ts` |
+| Protocol buffers and Esri's `FeatureCollection` | `src/pbf/reader.ts`, `src/pbf/feature-collection.ts` |
+| PBF to GeoJSON | `src/pbf/to-geojson.ts`, rings in `src/geometry/rings.ts`, simplification in `src/geometry/simplify.ts` |
+| Cache and merge | `src/cache/tile-cache.ts`, `src/cache/merge.ts` |
+| Format and paging from the layer description | `src/source/layer-setup.ts` |
+| The loader: queue, diffs, events | `src/source/feature-layer-source.ts`, `src/source/queue.ts`, `src/source/diff.ts` |
+| Structural map interfaces | `src/map.ts` |
+
+`FeatureLayerSource` is the only stateful part. Each `moveend` computes the tier and the tiles of
+the view, cancels the queued and running tiles that left it, and queues the missing ones. A
+generation counter, increased by `refresh`, `setOptions` and `remove`, discards answers that arrive
+after the query changed. The source is rendered from the tiles of the view, the cached tiles one
+tile around it, and, until the tier covers the view, the cached tiles of other tiers.
+
+The PBF decoder is written from Esri's published `FeatureCollection.proto`, without generated
+code. Its tests use answers of Esri's public sample server, stored as PBF and as GeoJSON in
+`tests/fixtures/`, and a small protocol buffers writer in `tests/pbf/writer.ts` for edge cases.
 
 ## Source synchronization
 

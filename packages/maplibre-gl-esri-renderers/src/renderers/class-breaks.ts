@@ -1,8 +1,8 @@
 import type { Context } from '../core/context';
 import { expression, literal, type Expression } from '../core/expression';
-import { symbolParts } from '../symbols';
+import { scaledSymbolParts } from '../symbols/scaled';
 import type { ClassBreaksRenderer } from '../types/esri';
-import type { Classifier } from './classifier';
+import type { ScaledClassifier } from './classifier';
 import { numericValue } from './value';
 
 const normalized = (renderer: ClassBreaksRenderer, value: Expression): Expression => {
@@ -16,7 +16,7 @@ const normalized = (renderer: ClassBreaksRenderer, value: Expression): Expressio
   }
 };
 
-export const classBreaksClassifier = (renderer: ClassBreaksRenderer, context: Context): Classifier => {
+export const classBreaksClassifier = (renderer: ClassBreaksRenderer, context: Context): ScaledClassifier => {
   const infos = renderer.classBreakInfos ?? [];
   const field = numericValue(
     { field: renderer.field, valueExpression: renderer.valueExpression, ...(renderer.normalizationType === 'esriNormalizeByField' && renderer.normalizationField ? { normalizationField: renderer.normalizationField } : {}) },
@@ -24,8 +24,8 @@ export const classBreaksClassifier = (renderer: ClassBreaksRenderer, context: Co
   );
   const value = field && normalized(renderer, field);
   return {
-    classes: infos.map((info) => symbolParts(info.symbol, context)),
-    fallback: symbolParts(renderer.defaultSymbol, context),
+    classes: infos.map((info) => scaledSymbolParts(info, context)),
+    fallback: scaledSymbolParts({ symbol: renderer.defaultSymbol }, context),
     select: (values, fallback) => {
       if (!value || infos.length === 0) return fallback;
       // Classes run (previous maximum, maximum]; below the minimum is the default.

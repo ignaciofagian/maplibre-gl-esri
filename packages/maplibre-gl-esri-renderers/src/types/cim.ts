@@ -104,4 +104,7 @@ export interface CIMSymbolReference {
   symbol?: CIMSymbol | CIMTextSymbol;
   primitiveOverrides?: CIMPrimitiveOverride[];
   scaleDependentSizeVariation?: Array<{ type?: string; scale: number; size: number }>;
+  /** Scale denominators the symbol draws between (0 or none: unbounded), as a class's primary or alternate symbol. */
+  minScale?: number;
+  maxScale?: number;
 }

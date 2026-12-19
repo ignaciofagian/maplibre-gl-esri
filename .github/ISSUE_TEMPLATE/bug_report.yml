@@ -9,6 +9,7 @@ body:
       options:
         - maplibre-gl-esri-renderers
         - maplibre-gl-esri-dynamic
+        - maplibre-gl-esri-features
     validations:
       required: true
   - type: input
@@ -31,8 +32,8 @@ body:
       label: "`?f=json` snippet"
       description: |
         If the service is not public, paste the relevant part of its answer: for renderers,
-        `drawingInfo` (ideally with `returnAdvancedSymbols=true`); for dynamic, the request URL
-        and the response. Remove tokens and anything private.
+        `drawingInfo` (ideally with `returnAdvancedSymbols=true`); for dynamic and features, the
+        request URL and the response. Remove tokens and anything private.
       render: json
   - type: textarea
     id: what

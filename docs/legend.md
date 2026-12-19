@@ -66,11 +66,29 @@ attribute values escaped. Inserting it with `innerHTML` is the intended use.
 | `geometry` | `'point' \| 'line' \| 'polygon'` | The layer's `geometryType`, otherwise inferred per symbol | The swatch shape. |
 | `size` | `number` | `20` | Swatch width and height, in CSS pixels. Larger markers get a larger box. |
 | `maxSize` | `number` | `48` | Largest swatch side; larger markers are scaled down to it. |
+| `scale` | `number` | | A scale denominator. Each class shows the symbol it draws at that scale, and classes that draw nothing there are left out. By default each class shows its primary symbol. |
 | `text` | `Partial<LegendText>` | `{ other: 'Other', high: 'High', low: 'Low' }` | Words the legend writes itself, for translation. |
 
 ```ts
 const { items } = legend(layer, { size: 16, text: { other: 'Otros', high: 'Alto', low: 'Bajo' } });
 ```
+
+## Scale-dependent symbols
+
+Classes with alternate symbols draw different symbols at different scales (see
+[Renderers and symbols](./renderers.md#scale-dependent-symbols)). By default the legend shows each
+class's primary symbol, whatever the scale. To show what the map draws at its current scale, pass
+the scale denominator in `scale`, and build the legend again when the zoom crosses a scale limit:
+
+```ts
+// The scale denominator of a MapLibre zoom level: the inverse of scaleToZoom.
+const scaleAt = (zoom: number): number => 295828763.7957775 / 2 ** zoom;
+
+const { items } = legend(layer, { scale: scaleAt(map.getZoom()) });
+```
+
+With `scale`, the default symbol and every class follow the same rule as the map: the first symbol
+whose scale range contains the scale is shown, and a class without one is omitted.
 
 ## Rendering a panel
 

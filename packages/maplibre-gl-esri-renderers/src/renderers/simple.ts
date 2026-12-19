@@ -1,10 +1,10 @@
 import type { Context } from '../core/context';
-import { symbolParts } from '../symbols';
+import { scaledSymbolParts } from '../symbols/scaled';
 import type { SimpleRenderer } from '../types/esri';
-import type { Classifier } from './classifier';
+import type { ScaledClassifier } from './classifier';
 
-export const simpleClassifier = (renderer: SimpleRenderer, context: Context): Classifier => ({
-  classes: [symbolParts(renderer.symbol, context)],
+export const simpleClassifier = (renderer: SimpleRenderer, context: Context): ScaledClassifier => ({
+  classes: [scaledSymbolParts(renderer, context)],
   fallback: [],
   select: ([value]) => value!,
 });

@@ -4,8 +4,10 @@ import type { Part } from '../core/part';
 import { pt, round } from '../core/units';
 import { opacityOfStop, VIEW_SCALE } from '../layers/visual-variables';
 import { symbolParts } from '../symbols';
+import { partsAt, scaledSymbolParts } from '../symbols/scaled';
 import type {
   ClassBreaksRenderer,
+  ClassSymbols,
   ColorInfo,
   EsriDrawingInfo,
   EsriLayerInfo,
@@ -40,6 +42,8 @@ interface Scope {
   context: Context;
   text: LegendText;
   box: SwatchBox;
+  /** A class's symbol at the legend's scale (the primary one without a scale); null when it draws nothing there. */
+  symbol(item: ClassSymbols): Part[] | null;
   entry(parts: Part[], fields: EntryFields): LegendEntry;
 }
 
@@ -130,11 +134,14 @@ const variableItems = (variables: VisualVariable[] | undefined, parts: Part[], s
     }
   });
 
-const defaultEntry = (renderer: UniqueValueRenderer | ClassBreaksRenderer, scope: Scope): LegendEntry[] =>
-  renderer.defaultSymbol ? [scope.entry(symbolParts(renderer.defaultSymbol, scope.context), { label: renderer.defaultLabel || scope.text.other, default: true })] : [];
+const defaultEntry = (renderer: UniqueValueRenderer | ClassBreaksRenderer, scope: Scope): LegendEntry[] => {
+  const parts = renderer.defaultSymbol ? scope.symbol({ symbol: renderer.defaultSymbol }) : null;
+  return parts ? [scope.entry(parts, { label: renderer.defaultLabel || scope.text.other, default: true })] : [];
+};
 
 const simpleItems = (renderer: SimpleRenderer, scope: Scope): LegendItem[] => {
-  const parts = symbolParts(renderer.symbol, scope.context);
+  const parts = scope.symbol(renderer);
+  if (!parts) return [];
   const variables = variableItems(renderer.visualVariables, parts, scope);
   // ArcGIS shows a simple renderer's visual variables instead of its symbol.
   return variables.length ? variables : [scope.entry(parts, { label: renderer.label ?? '' })];
@@ -160,13 +167,19 @@ const uniqueValueItems = (renderer: UniqueValueRenderer, scope: Scope): LegendIt
         kind: 'group',
         heading: group.heading ?? '',
         entries: mergeAlike(
-          (group.classes ?? []).map((item) => {
+          (group.classes ?? []).flatMap((item) => {
+            const parts = scope.symbol(item);
             const values = (item.values ?? []).map((combination) => combinationText(combination, delimiter));
-            return scope.entry(symbolParts(item.symbol, scope.context), { label: item.label || values.join(', '), values });
+            return parts ? [scope.entry(parts, { label: item.label || values.join(', '), values })] : [];
           }),
         ),
       }))
-    : mergeAlike((renderer.uniqueValueInfos ?? []).map((info) => scope.entry(symbolParts(info.symbol, scope.context), { label: info.label || String(info.value), values: [String(info.value)] })));
+    : mergeAlike(
+        (renderer.uniqueValueInfos ?? []).flatMap((info) => {
+          const parts = scope.symbol(info);
+          return parts ? [scope.entry(parts, { label: info.label || String(info.value), values: [String(info.value)] })] : [];
+        }),
+      );
   const first = renderer.uniqueValueGroups?.length ? renderer.uniqueValueGroups.flatMap((group) => group.classes ?? [])[0] : renderer.uniqueValueInfos?.[0];
   const base = symbolParts(first?.symbol, scope.context);
   return [...items, ...defaultEntry(renderer, scope), ...variableItems(renderer.visualVariables, base, scope)];
@@ -176,9 +189,10 @@ const classBreaksItems = (renderer: ClassBreaksRenderer, scope: Scope): LegendIt
   const background = symbolParts(renderer.backgroundFillSymbol, scope.context);
   const ranges = breakRanges(renderer);
   const infos = renderer.classBreakInfos ?? [];
-  const entries = infos.map((info, i) => {
+  const entries = infos.flatMap((info, i) => {
+    const parts = scope.symbol(info);
     const range = ranges[i]!;
-    return scope.entry([...background, ...symbolParts(info.symbol, scope.context)], { label: info.label || rangeText(range.min, range.max), range });
+    return parts ? [scope.entry([...background, ...parts], { label: info.label || rangeText(range.min, range.max), range })] : [];
   });
   return [...entries, ...defaultEntry(renderer, scope), ...variableItems(renderer.visualVariables, symbolParts(infos[0]?.symbol, scope.context), scope)];
 };
@@ -218,6 +232,7 @@ export const legend = (layer: EsriLayerInfo | EsriDrawingInfo, options: LegendOp
     context,
     text: { ...DEFAULT_TEXT, ...options.text },
     box,
+    symbol: (item) => (options.scale === undefined ? symbolParts(item.symbol, context) : partsAt(scaledSymbolParts(item, context), options.scale)),
     entry: (parts, fields) => {
       const swatch = buildSwatch(parts, geometry ?? inferGeometry(parts), (id) => context.images.get(id), box);
       return { kind: 'entry', ...fields, swatch, svg: swatchToSvg(swatch) };

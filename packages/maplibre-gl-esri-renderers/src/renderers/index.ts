@@ -1,10 +1,11 @@
 import type { Context } from '../core/context';
 import type { LayerBase, LayerContent } from '../layers/base';
-import { classifiedLayers } from '../layers/classified';
+import { byKind, classifiedLayers } from '../layers/classified';
+import { scaleBands } from '../layers/scale-bands';
 import { applyVisualVariables } from '../layers/visual-variables';
 import type { ClassBreaksRenderer, EsriRenderer, HeatmapRenderer, SimpleRenderer, UniqueValueRenderer, VisualVariable } from '../types/esri';
 import { classBreaksClassifier } from './class-breaks';
-import type { Classifier } from './classifier';
+import type { ScaledClassifier } from './classifier';
 import { heatmapLayer } from './heatmap';
 import { simpleClassifier } from './simple';
 import { uniqueValueClassifier } from './unique-value';
@@ -17,11 +18,16 @@ const legacyRotation = (renderer: ClassRenderer): VisualVariable[] => {
   return field ? [{ type: 'rotationInfo', field, rotationType: renderer.rotationType ?? 'geographic' }] : [];
 };
 
-const classLayers = (classifier: Classifier, renderer: ClassRenderer, id: string, base: LayerBase, context: Context): LayerContent[] => {
-  const layers = classifiedLayers(classifier, id);
-  applyVisualVariables([...legacyRotation(renderer), ...(renderer.visualVariables ?? [])], layers, classifier, base.opacity, context);
-  return layers.map(({ content }) => content);
-};
+/** The layers of each scale band, merged into drawing order. */
+const classLayers = (classifier: ScaledClassifier, renderer: ClassRenderer, id: string, base: LayerBase, context: Context): LayerContent[] =>
+  scaleBands(classifier)
+    .flatMap((band) => {
+      const layers = classifiedLayers(band.classifier, band.key ? `${id}-${band.key}` : id);
+      applyVisualVariables([...legacyRotation(renderer), ...(renderer.visualVariables ?? [])], layers, band.classifier, base.opacity, context);
+      return layers.map(({ group, content }) => ({ group, content: { ...content, ...band.zooms } }));
+    })
+    .sort((a, b) => byKind(a.group, b.group))
+    .map(({ content }) => content);
 
 type Converters = {
   simple: (renderer: SimpleRenderer, base: LayerBase, context: Context) => LayerContent[];

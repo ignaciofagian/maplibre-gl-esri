@@ -9,6 +9,7 @@ body:
       options:
         - maplibre-gl-esri-renderers
         - maplibre-gl-esri-dynamic
+        - maplibre-gl-esri-features
         - A new package
     validations:
       required: true

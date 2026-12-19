@@ -38,6 +38,7 @@ will restore it.
    npm run build
    npm pack --dry-run -w maplibre-gl-esri-renderers
    npm pack --dry-run -w maplibre-gl-esri-dynamic
+   npm pack --dry-run -w maplibre-gl-esri-features
    ```
 
    Review the file list that `npm pack --dry-run` prints: it should contain `dist/`, `README.md`,
@@ -57,13 +58,14 @@ will restore it.
    git commit -m "chore(<scope>): release <version>"
    ```
 
-   `<scope>` is `renderers` or `dynamic`.
+   `<scope>` is `renderers`, `dynamic` or `features`.
 
 6. Publish from the repository root:
 
    ```sh
    npm publish --access public -w maplibre-gl-esri-renderers
    npm publish --access public -w maplibre-gl-esri-dynamic
+   npm publish --access public -w maplibre-gl-esri-features
    ```
 
    Publish only the packages being released. To review the exact tarball first, run
@@ -89,7 +91,7 @@ the build copies the block between `<!-- [JAVASCRIPT-PLUGINS]:BEGIN -->` and
 `maplibre/awesome-maplibre`, file `README.md`. Entries have the form `- [name](url) - Description.`
 and are sorted alphabetically within each section.
 
-Proposed entries, to submit once both packages are on npm:
+Proposed entries, to submit once the packages are on npm:
 
 Under `## Map Rendering Plugins`:
 
@@ -101,6 +103,7 @@ Under `## Layer Types Plugins`:
 
 ```md
 - [maplibre-gl-esri-dynamic](https://github.com/ignaciofagian/maplibre-gl-esri/tree/main/packages/maplibre-gl-esri-dynamic) - Displays ArcGIS MapServer dynamic services, as tiles or as one HiDPI image per view, and identifies features with GeoJSON geometries.
+- [maplibre-gl-esri-features](https://github.com/ignaciofagian/maplibre-gl-esri/tree/main/packages/maplibre-gl-esri-features) - Loads the features of ArcGIS FeatureServer and MapServer layers in view into a GeoJSON source, by tiles: quantized PBF queries in parallel, cached per zoom tier.
 ```
 
-Pull request title: `Add maplibre-gl-esri-renderers and maplibre-gl-esri-dynamic`.
+Pull request title: `Add maplibre-gl-esri-renderers, maplibre-gl-esri-dynamic and maplibre-gl-esri-features`.

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const REPO = 'ignaciofagian/maplibre-gl-esri';
 const AUTHOR = 'Ignacio Fagian';
-const PACKAGES = ['maplibre-gl-esri-renderers', 'maplibre-gl-esri-dynamic'];
+const PACKAGES = ['maplibre-gl-esri-renderers', 'maplibre-gl-esri-dynamic', 'maplibre-gl-esri-features'];
 
 // Directories copied whole, and root files copied one by one.
 const DIRS = ['src', 'tests', 'example'];

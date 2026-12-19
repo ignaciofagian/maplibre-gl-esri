@@ -1,19 +1,18 @@
 import type { Context } from '../core/context';
 import { expression, get, literal, toText, type Constant, type Expression } from '../core/expression';
 import { arcadeToText } from '../expressions/arcade';
-import { symbolParts } from '../symbols';
-import type { RendererSymbol, UniqueValueRenderer } from '../types/esri';
-import type { Classifier } from './classifier';
+import { scaledSymbolParts } from '../symbols/scaled';
+import type { ClassSymbols, UniqueValueRenderer } from '../types/esri';
+import type { ScaledClassifier } from './classifier';
 
-interface ValueClass {
+interface ValueClass extends ClassSymbols {
   values: string[];
-  symbol: RendererSymbol | null | undefined;
 }
 
 const classesOf = (renderer: UniqueValueRenderer, delimiter: string): ValueClass[] => {
-  if (renderer.uniqueValueInfos?.length) return renderer.uniqueValueInfos.map((info) => ({ values: [String(info.value)], symbol: info.symbol }));
+  if (renderer.uniqueValueInfos?.length) return renderer.uniqueValueInfos.map((info) => ({ ...info, values: [String(info.value)] }));
   return (renderer.uniqueValueGroups ?? []).flatMap((group) =>
-    (group.classes ?? []).map((item) => ({ values: (item.values ?? []).map((combination) => combination.map(String).join(delimiter)), symbol: item.symbol })),
+    (group.classes ?? []).map((item) => ({ ...item, values: (item.values ?? []).map((combination) => combination.map(String).join(delimiter)) })),
   );
 };
 
@@ -33,13 +32,13 @@ const keyOf = (renderer: UniqueValueRenderer, delimiter: string, context: Contex
   return expression('concat', ...fields.flatMap((field, i) => (i === 0 ? [toText(get(field))] : [delimiter, toText(get(field))])));
 };
 
-export const uniqueValueClassifier = (renderer: UniqueValueRenderer, context: Context): Classifier => {
+export const uniqueValueClassifier = (renderer: UniqueValueRenderer, context: Context): ScaledClassifier => {
   const delimiter = renderer.fieldDelimiter || ',';
   const classes = classesOf(renderer, delimiter);
   const key = keyOf(renderer, delimiter, context);
   return {
-    classes: classes.map((item) => symbolParts(item.symbol, context)),
-    fallback: symbolParts(renderer.defaultSymbol, context),
+    classes: classes.map((item) => scaledSymbolParts(item, context)),
+    fallback: scaledSymbolParts({ symbol: renderer.defaultSymbol }, context),
     select: (values, fallback) => {
       if (!key) return fallback;
       // A label may appear in one class only, and classes that look the same share a branch.

@@ -18,6 +18,11 @@ export interface LegendOptions {
   size?: number;
   /** Largest swatch side: bigger markers are scaled down to it (default 48). */
   maxSize?: number;
+  /**
+   * A scale denominator: each class shows the symbol it draws at that scale, and classes that draw
+   * nothing there are left out. By default each class shows its primary symbol.
+   */
+  scale?: number;
   text?: Partial<LegendText>;
 }
 
