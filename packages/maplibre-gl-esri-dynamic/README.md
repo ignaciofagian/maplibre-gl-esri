@@ -7,6 +7,7 @@ The server draws the map through its `export` operation, either as raster tiles 
 image for the current view. The `identify` operation returns the features at a location, with
 their geometries converted to GeoJSON. Images are requested at the screen's pixel ratio, with the
 DPI scaled to match, so symbols and labels keep their size and stay sharp on HiDPI displays. The
+single image snaps to the map's pixel grid, so it is not resampled off by a fraction of a pixel. The
 package has no runtime dependencies.
 
 ![The USA sample MapServer drawn as one image per view](https://raw.githubusercontent.com/ignaciofagian/maplibre-gl-esri/main/docs/images/dynamic-usa-image.png)
@@ -64,6 +65,13 @@ apply to them. Pass the same function as `transformRequest` to add a token or se
 const secured = new DynamicMapLayer('secured', service, {
   transformRequest: (url) => ({ url, credentials: 'include' }),
 });
+```
+
+Some services draw symbols at other sizes when the DPI changes. To request what most web map
+libraries do (images in CSS pixels at 96 DPI, whatever the screen), pass `pixelRatio: 1`:
+
+```ts
+const sameAsCss = new DynamicMapLayer('usa', service, { pixelRatio: 1 });
 ```
 
 ## Exports

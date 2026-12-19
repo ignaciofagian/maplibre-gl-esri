@@ -60,15 +60,26 @@ describe('DynamicMapLayer', () => {
     expect(query(requests[0]!.url)).toMatchObject({ layers: 'show:2', f: 'image' });
     requests[0]!.resolve(response(png()));
     await flush();
-    expect(fake.updateImage()).toHaveBeenCalledWith({
-      url: 'blob:1',
-      coordinates: [
-        [-84.8, 43],
-        [-84.5, 43],
-        [-84.5, 42.75],
-        [-84.8, 42.75],
-      ],
-    });
+    const [{ url, coordinates }] = fake.updateImage().mock.calls[0]!;
+    expect(url).toBe('blob:1');
+    [
+      [-84.8, 43],
+      [-84.5, 43],
+      [-84.5, 42.75],
+      [-84.8, 42.75],
+    ].forEach((corner, i) => corner.forEach((value, j) => expect(coordinates[i][j]).toBeCloseTo(value, 3)));
+  });
+
+  it('with pixelRatio 1 asks for CSS pixels at 96 dpi on any screen', () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    const { requests } = pendingFetch();
+    new DynamicMapLayer('usa', SERVICE).addTo(fakeMap().map);
+    new DynamicMapLayer('usa', SERVICE, { pixelRatio: 1 }).addTo(fakeMap().map);
+    const [screen, css] = requests.map(({ url }) => query(url));
+    expect(css!.dpi).toBe('96');
+    expect(screen!.dpi).toBe('192');
+    const [width, height] = css!.size!.split(',').map(Number);
+    expect(screen!.size).toBe(`${width! * 2},${height! * 2}`);
   });
 
   it('asks for one image once the map has stopped for the debounce time', () => {
@@ -107,7 +118,7 @@ describe('DynamicMapLayer', () => {
     requests[0]!.resolve(response(png()));
     await flush();
     expect(fake.updateImage()).toHaveBeenCalledTimes(1);
-    expect(fake.updateImage().mock.calls[0]![0].coordinates[0]).toEqual([-84.6, 43]);
+    expect(fake.updateImage().mock.calls[0]![0].coordinates[0][0]).toBeCloseTo(-84.6, 3);
   });
 
   it('frees the previous image when the next one is shown', async () => {

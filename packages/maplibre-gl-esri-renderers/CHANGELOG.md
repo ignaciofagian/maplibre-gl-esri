@@ -11,4 +11,5 @@
 - Scale-dependent symbols: a class's primary CIM symbol and its `alternateSymbols` each draw within their `minScale`/`maxScale`, as `minzoom`/`maxzoom`; only the classes that switch symbol get extra layers. `legend` takes a `scale` option to show the symbols drawn at a scale.
 - Labels: Arcade, templates and legacy expressions; placements; `where` clauses; scale ranges; fonts through `textFont`.
 - `sqlToFilter`, `scaleToZoom` and `addStyleImages`.
+- `esriHatchImage`: an Esri hatch as a pattern image, the same the converted fills use, for layers drawn by other means.
 - `legend`: each class's label, value or range and swatch (standalone SVG or shapes), groups, the default symbol, visual variable ramps and sizes, heatmaps.

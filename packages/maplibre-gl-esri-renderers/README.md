@@ -80,6 +80,7 @@ The features must include the fields that the renderer and the labels use, so re
 | `layerToStyle(layer, options)` | Converts a layer resource, including its scale range and definition expression. |
 | `drawingInfoToStyle(drawingInfo, options)` | Converts only a `drawingInfo` object. |
 | `addStyleImages(map, images)` | Adds the patterns and icons that the style layers reference. |
+| `esriHatchImage(id, style, color)` | The pattern image of an Esri hatch (`esriSFSBackwardDiagonal`, …) in an RGBA color, as the converted fills draw it, for a `fill-pattern` of your own. |
 | `legend(layer, options?)` | Describes what the renderer draws, with SVG swatches: each class's primary symbol, or with `scale` the one it draws at that scale. |
 | `swatchToSvg(swatch)` | Renders a legend swatch as a standalone SVG document. |
 | `sqlToFilter(where)` | Converts an ArcGIS SQL `where` clause into a MapLibre filter. |

@@ -22,5 +22,7 @@ export { sqlToFilter } from './expressions/sql';
 export { defaultTextFont, type FontSpec, type TextFontResolver } from './core/context';
 export { scaleToZoom } from './core/units';
 export type { StyleImage } from './images/style-image';
+export { esriHatchImage } from './symbols/esri/fill';
+export type { Rgba } from './core/color';
 export type * from './types/esri';
 export type * from './types/cim';

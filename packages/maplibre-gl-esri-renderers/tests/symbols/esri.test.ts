@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { esriHatchImage } from '../../src';
 import { symbolParts } from '../../src/symbols';
 import type { EsriSymbol, SimpleLineSymbol } from '../../src/types/esri';
 import { testContext } from '../helpers';
@@ -25,6 +26,14 @@ describe('Esri simple symbols', () => {
     expect(hatched.images).toHaveLength(1);
     expect(parts({ type: 'esriSFS', style: 'esriSFSNull', color: [0, 0, 255, 255] }).parts).toEqual([]);
     expect(parts({ type: 'esriSFS', style: 'esriSFSSolid', color: [0, 0, 255, 0] }).parts).toEqual([]);
+  });
+
+  it('esriHatchImage is the image a converted hatch uses; null for a solid or unknown style', () => {
+    const hatched = parts({ type: 'esriSFS', style: 'esriSFSBackwardDiagonal', color: [0, 0, 255, 255] });
+    const image = esriHatchImage('own', 'esriSFSBackwardDiagonal', [0, 0, 255, 1]);
+    expect(image).toEqual({ ...hatched.images[0], id: 'own' });
+    expect(esriHatchImage('own', 'esriSFSSolid', [0, 0, 255, 1])).toBeNull();
+    expect(esriHatchImage('own', 'esriSFSUnknown', [0, 0, 255, 1])).toBeNull();
   });
 
   it('dashes in line widths, with butt caps', () => {

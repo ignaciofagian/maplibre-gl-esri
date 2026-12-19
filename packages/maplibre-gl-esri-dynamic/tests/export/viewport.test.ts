@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { metersPerPixel, toMercator } from '../../src/core/mercator';
+import { HALF_WORLD, fromMercator, metersPerPixel, toMercator } from '../../src/core/mercator';
 import { viewportImage } from '../../src/export/viewport';
 import { bounds } from '../helpers';
 
@@ -21,12 +21,29 @@ describe('viewportImage', () => {
 
   it('places the image on the view’s corners, top left first', () => {
     const { coordinates } = viewportImage(bounds(-1, -2, 3, 4), 10, 1, 4096);
-    expect(coordinates).toEqual([
+    [
       [-1, 4],
       [3, 4],
       [3, -2],
       [-1, -2],
-    ]);
+    ].forEach((corner, i) => corner.forEach((value, j) => expect(coordinates[i]![j]).toBeCloseTo(value, 3)));
+  });
+
+  it('snaps the image to the map’s pixel grid, keeping its size', () => {
+    const zoom = 10;
+    const resolution = metersPerPixel(zoom);
+    const pixel = (meters: number) => (meters + HALF_WORLD) / resolution;
+    // Shifted by a third of a pixel: the corner snaps back, the size stays.
+    const [x, y] = fromMercator(-HALF_WORLD + 1000.3 * resolution, HALF_WORLD - 2000.3 * resolution);
+    const [x2, y2] = fromMercator(-HALF_WORLD + 1800.3 * resolution, HALF_WORLD - 2600.3 * resolution);
+    const image = viewportImage(bounds(x, y2, x2, y), zoom, 1, 4096);
+    expect(image).toMatchObject({ width: 800, height: 600 });
+    expect(pixel(image.bbox[0])).toBeCloseTo(1000, 6);
+    expect(pixel(image.bbox[2])).toBeCloseTo(1800, 6);
+    expect(pixel(-image.bbox[3])).toBeCloseTo(2000, 6);
+    expect(pixel(-image.bbox[1])).toBeCloseTo(2600, 6);
+    expect(toMercator(...image.coordinates[0])[0]).toBeCloseTo(image.bbox[0], 4);
+    expect(toMercator(...image.coordinates[0])[1]).toBeCloseTo(image.bbox[3], 4);
   });
 
   it('keeps the screen’s pixel ratio while the image fits the server', () => {

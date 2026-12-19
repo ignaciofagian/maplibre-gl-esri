@@ -13,7 +13,11 @@ export interface ExportOptions extends ServiceOptions {
   transparent?: boolean;
   /** Dots per inch of one CSS pixel (default 96); requests multiply it by the pixel ratio. */
   dpi?: number;
-  /** Image pixels per CSS pixel. Default: the screen's `devicePixelRatio`. */
+  /**
+   * Image pixels per CSS pixel. Default: the screen's `devicePixelRatio`.
+   * 1 asks for CSS pixels at 96 dpi on any screen, as most web map libraries
+   * do: some servers draw symbols at other sizes when the dpi changes.
+   */
   pixelRatio?: number;
 }
 
