@@ -1,6 +1,12 @@
 # maplibre-gl-esri
 
+[![CI](https://github.com/ignaciofagian/maplibre-gl-esri/actions/workflows/ci.yml/badge.svg)](https://github.com/ignaciofagian/maplibre-gl-esri/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/demo-live-2563eb)](https://ignaciofagian.github.io/maplibre-gl-esri/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
 ArcGIS symbology and services in [MapLibre GL JS](https://maplibre.org).
+
+**[Live demo](https://ignaciofagian.github.io/maplibre-gl-esri/)**: [renderers](https://ignaciofagian.github.io/maplibre-gl-esri/maplibre-gl-esri-renderers/), [dynamic](https://ignaciofagian.github.io/maplibre-gl-esri/maplibre-gl-esri-dynamic/), [features](https://ignaciofagian.github.io/maplibre-gl-esri/maplibre-gl-esri-features/). Each one also takes your own public service in the address: `?layer=<layer URL>` or `?service=<MapServer URL>`.
 
 ArcGIS layers carry their own cartography: renderers, symbols, labels and scale ranges defined by
 the author of the service. MapLibre GL JS does not understand that cartography, cannot display
