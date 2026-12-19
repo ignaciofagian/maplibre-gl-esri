@@ -17,7 +17,8 @@
     "test": "npm run test --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "sync": "node scripts/sync-from-visor.mjs",
-    "demo": "node scripts/build-demo.mjs"
+    "demo": "node scripts/build-demo.mjs",
+    "demo:deploy": "node scripts/deploy-demo.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

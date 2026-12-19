@@ -3,7 +3,7 @@
 //
 //   node scripts/build-demo.mjs [--base /maplibre-gl-esri/]
 //
-// Output goes to demo-dist/, served by GitHub Pages.
+// Output goes to demo-dist/; `npm run demo:deploy` publishes it to GitHub Pages.
 
 import { cpSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

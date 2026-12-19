@@ -1,6 +1,5 @@
 # maplibre-gl-esri
 
-[![CI](https://github.com/ignaciofagian/maplibre-gl-esri/actions/workflows/ci.yml/badge.svg)](https://github.com/ignaciofagian/maplibre-gl-esri/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/demo-live-2563eb)](https://ignaciofagian.github.io/maplibre-gl-esri/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 

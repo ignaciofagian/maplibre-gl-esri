@@ -107,3 +107,13 @@ Under `## Layer Types Plugins`:
 ```
 
 Pull request title: `Add maplibre-gl-esri-renderers, maplibre-gl-esri-dynamic and maplibre-gl-esri-features`.
+
+## Live demo
+
+The demo at https://ignaciofagian.github.io/maplibre-gl-esri/ is built from each package's
+`example/` and served by GitHub Pages from the `gh-pages` branch. Update it after a release:
+
+```sh
+npm run demo
+npm run demo:deploy
+```
