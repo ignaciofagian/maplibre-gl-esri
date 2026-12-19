@@ -1,5 +1,5 @@
 export { dynamicMapSource, type DynamicMapSource, type DynamicMapSourceOptions } from './export/source';
-export { DynamicMapLayer, type DynamicMapLayerOptions } from './export/dynamic-map-layer';
+export { DynamicMapLayer, type DynamicMapLayerOptions, type ImageRequest } from './export/dynamic-map-layer';
 export type { ExportOptions } from './export/url';
 export { identify, type IdentifyOptions, type IdentifyResult } from './identify/identify';
 export { esriToGeoJSON } from './geometry/esri-to-geojson';

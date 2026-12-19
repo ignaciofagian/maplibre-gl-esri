@@ -38,6 +38,32 @@ describe('request', () => {
     expect(fetch).toHaveBeenLastCalledWith(`${LAYER}?where=1%3D1`, expect.not.objectContaining({ method: 'POST' }));
   });
 
+  it('sends each request as transformRequest says: GETs with their query, POSTs with their body', async () => {
+    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => response({}));
+    vi.stubGlobal('fetch', fetch);
+    const transform = vi.fn((url: string) => ({ url: `${url}${url.includes('?') ? '&' : '?'}token=abc`, credentials: 'include' as const, headers: { 'X-Test': '1' } }));
+    await fetchJSON(LAYER, new URLSearchParams({ where: '1=1' }), undefined, transform);
+    expect(transform).toHaveBeenLastCalledWith(`${LAYER}?where=1%3D1`);
+    expect(fetch.mock.calls[0]![0]).toBe(`${LAYER}?where=1%3D1&token=abc`);
+    expect(fetch.mock.calls[0]![1]).toMatchObject({ credentials: 'include' });
+    expect(new Headers(fetch.mock.calls[0]![1]!.headers).get('X-Test')).toBe('1');
+
+    await fetchBinary(LAYER, new URLSearchParams({ where: 'x'.repeat(3000) }), undefined, transform).catch(() => undefined);
+    expect(transform).toHaveBeenLastCalledWith(LAYER);
+    const [url, init] = fetch.mock.calls[1]!;
+    expect(url).toBe(`${LAYER}?token=abc`);
+    expect(init).toMatchObject({ method: 'POST', body: `where=${'x'.repeat(3000)}`, credentials: 'include' });
+    const headers = new Headers(init!.headers);
+    expect(headers.get('Content-Type')).toBe('application/x-www-form-urlencoded');
+    expect(headers.get('X-Test')).toBe('1');
+  });
+
+  it('keeps the transformed query out of HTTP errors', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => response({}, 500)));
+    const transform = (url: string) => ({ url: `${url}&token=secret` });
+    await expect(fetchJSON(`${LAYER}/query`, new URLSearchParams({ f: 'json' }), undefined, transform)).rejects.toThrow(`HTTP 500 from ${LAYER}/query`);
+  });
+
   it('tells aborts apart', () => {
     expect(isAbort(new DOMException('Aborted', 'AbortError'))).toBe(true);
     expect(isAbort(new Error('HTTP 500'))).toBe(false);

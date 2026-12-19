@@ -85,6 +85,21 @@ describe('FeatureLayerSource', () => {
     expect(query(requests[1]!.url)).toMatchObject({ f: 'pbf', outSR: '3857', orderByFields: 'OBJECTID', resultRecordCount: '1000', token: 't' });
   });
 
+  it('sends the description and every query as transformRequest says, cookies included', async () => {
+    const { requests } = pendingFetch();
+    const { map } = fakeMap();
+    const transformRequest = vi.fn((url: string) => ({ url: url.replace('example.com', 'proxy.example.com'), credentials: 'include' as const }));
+    new FeatureLayerSource(LAYER, { transformRequest, throttle: 0, onError: vi.fn() }).addTo(map, 'features');
+    expect(transformRequest).toHaveBeenCalledWith(`${LAYER}?f=json`);
+    expect(requests[0]!.url).toBe(`${LAYER.replace('example.com', 'proxy.example.com')}?f=json`);
+    expect(requests[0]!.init).toMatchObject({ credentials: 'include' });
+    requests[0]!.resolve(response(LAYER_INFO));
+    await flush();
+    expect(transformRequest).toHaveBeenLastCalledWith(expect.stringContaining(`${LAYER}/query?`));
+    expect(requests[1]!.url.startsWith(`${LAYER.replace('example.com', 'proxy.example.com')}/query?`)).toBe(true);
+    expect(requests[1]!.init).toMatchObject({ credentials: 'include' });
+  });
+
   it('reports a description that fails, and stops loading', async () => {
     const { requests } = pendingFetch();
     const { map } = fakeMap();

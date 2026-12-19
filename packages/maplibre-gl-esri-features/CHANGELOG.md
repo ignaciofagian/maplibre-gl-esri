@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- `transformRequest` option: changes every request (description, queries, GET and POST) before it is sent, to add a token, headers or cookies (`credentials: 'include'`), as the map's own `transformRequest` does. MapLibre's `RequestParameters` fits its result; `FeatureRequest` and `TransformRequest` are exported.
+
 - An animated move starts loading the view as it slows to a stop, before `moveend`, without querying the views it passes through. `FeatureMap` now also lists the `move` event.
 
 - `FeatureLayerSource`: fills a MapLibre GeoJSON source with the features of an ArcGIS FeatureServer or MapServer layer in view, by Web Mercator tiles of a zoom tier queried in parallel (concurrency limit, nearest first, cancelled when they leave the view), with pagination.

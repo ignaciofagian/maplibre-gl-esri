@@ -57,6 +57,15 @@ map.addSource('usa-tiles', dynamicMapSource(service, { layers: [2, 3] }));
 map.addLayer({ id: 'usa-tiles', type: 'raster', source: 'usa-tiles' });
 ```
 
+Image requests are made by the layer itself, not by MapLibre, so the map's `transformRequest` does not
+apply to them. Pass the same function as `transformRequest` to add a token or send cookies:
+
+```ts
+const secured = new DynamicMapLayer('secured', service, {
+  transformRequest: (url) => ({ url, credentials: 'include' }),
+});
+```
+
 ## Exports
 
 | Export | Purpose |

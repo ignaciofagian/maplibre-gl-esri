@@ -39,8 +39,8 @@ export const fetchJSON = async <T>(url: string, signal?: AbortSignal): Promise<T
 };
 
 /** An image; ArcGIS answers failures to `f=image` with a JSON error instead. */
-export const fetchImage = async (url: string, signal?: AbortSignal): Promise<Blob> => {
-  const response = await fetch(url, { signal });
+export const fetchImage = async (url: string, signal?: AbortSignal, init: RequestInit = {}): Promise<Blob> => {
+  const response = await fetch(url, { ...init, signal });
   checkStatus(response, url);
   const blob = await response.blob();
   if (blob.type.startsWith('image/')) return blob;

@@ -1,5 +1,5 @@
 import { layerUrl } from '../core/params';
-import { ArcGISError, fetchJSON, isAbort } from '../core/request';
+import { ArcGISError, fetchJSON, isAbort, type TransformRequest } from '../core/request';
 import { mergeTiles } from '../cache/merge';
 import { cacheKey, TileCache, type CachedTile } from '../cache/tile-cache';
 import { isGeoJSONSource, type FeatureMap } from '../map';
@@ -45,6 +45,13 @@ export interface FeatureLayerSourceOptions extends QueryOptions, TierOptions {
   maxFeatures?: number;
   /** Least milliseconds between two updates of the source while tiles arrive (default 250). */
   throttle?: number;
+  /**
+   * Changes each request (the layer's description and every query) before it
+   * is sent, as the map's own `transformRequest` does for tiles: to add a
+   * token, or cookies with `credentials: 'include'`. Passing the map's function
+   * loads with the same rules.
+   */
+  transformRequest?: TransformRequest;
   /** Aborting it removes the loader. */
   signal?: AbortSignal;
   /** A load of the view starts. */
@@ -180,8 +187,9 @@ export class FeatureLayerSource {
     const controller = new AbortController();
     this.#setupRequest = controller;
     try {
-      const { layerInfo, token, format, pageSize } = this.#options;
-      const info = layerInfo ?? (await fetchJSON<LayerInfo>(this.url, new URLSearchParams({ f: 'json', ...(token ? { token } : {}) }), controller.signal)).body;
+      const { layerInfo, token, format, pageSize, transformRequest } = this.#options;
+      const params = new URLSearchParams({ f: 'json', ...(token ? { token } : {}) });
+      const info = layerInfo ?? (await fetchJSON<LayerInfo>(this.url, params, controller.signal, transformRequest)).body;
       if (controller.signal.aborted) return;
       this.#setupRequest = undefined;
       this.#setup = layerSetup(info, { format, pageSize });
@@ -251,7 +259,7 @@ export class FeatureLayerSource {
 
   async #query(tier: number, tile: Tile, signal: AbortSignal): Promise<TileFeatures> {
     const setup = this.#setup!;
-    const request = { url: this.url, extent: tileExtent(tile), tier, objectIdField: setup.objectIdField, pageSize: setup.pageSize, signal };
+    const request = { url: this.url, extent: tileExtent(tile), tier, objectIdField: setup.objectIdField, pageSize: setup.pageSize, signal, transformRequest: this.#options.transformRequest };
     try {
       return await loadTile({ ...request, format: setup.format }, this.#options);
     } catch (error) {

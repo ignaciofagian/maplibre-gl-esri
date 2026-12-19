@@ -163,6 +163,38 @@ describe('DynamicMapLayer', () => {
     expect(() => layer.remove()).not.toThrow();
   });
 
+  it('says when the view’s image starts and ends loading, across views it leaves', async () => {
+    const { requests } = pendingFetch();
+    const fake = fakeMap();
+    const onLoading = vi.fn();
+    const onLoad = vi.fn();
+    new DynamicMapLayer('usa', SERVICE, { onLoading, onLoad }).addTo(fake.map);
+    expect(onLoading).toHaveBeenCalledTimes(1);
+    fake.moveTo(-84.6);
+    vi.runAllTimers();
+    await flush();
+    expect(onLoading).toHaveBeenCalledTimes(1);
+    expect(onLoad).not.toHaveBeenCalled();
+    requests[1]!.resolve(response(png()));
+    await flush();
+    expect(onLoad).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failed image also ends loading; remove ends it without onLoad', async () => {
+    const { requests } = pendingFetch();
+    const onLoad = vi.fn();
+    new DynamicMapLayer('usa', SERVICE, { onError: () => undefined, onLoad }).addTo(fakeMap().map);
+    requests[0]!.resolve(response({ error: { code: 499, message: 'Token Required' } }));
+    await flush();
+    expect(onLoad).toHaveBeenCalledTimes(1);
+    const onLoading = vi.fn();
+    const removed = vi.fn();
+    new DynamicMapLayer('usa', SERVICE, { onLoading, onLoad: removed }).addTo(fakeMap().map).remove();
+    await flush();
+    expect(onLoading).toHaveBeenCalledTimes(1);
+    expect(removed).not.toHaveBeenCalled();
+  });
+
   it('remove aborts a request in flight', () => {
     const { requests } = pendingFetch();
     new DynamicMapLayer('usa', SERVICE).addTo(fakeMap().map).remove();
@@ -176,5 +208,15 @@ describe('DynamicMapLayer', () => {
     new DynamicMapLayer('usa', SERVICE).addTo(first.map).addTo(second.map);
     expect(first.sources.size).toBe(0);
     expect(second.sources.has('usa')).toBe(true);
+  });
+
+  it('sends each image request as transformRequest says, cookies included', () => {
+    const { fetch } = pendingFetch();
+    const transformRequest = vi.fn((url: string) => ({ url: `${url}&token=abc`, credentials: 'include' as const }));
+    new DynamicMapLayer('usa', SERVICE, { transformRequest }).addTo(fakeMap().map);
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(transformRequest).toHaveBeenCalledWith(expect.stringContaining(`${SERVICE}/export?`));
+    expect(query(url)).toMatchObject({ f: 'image', token: 'abc' });
+    expect(init).toMatchObject({ credentials: 'include' });
   });
 });

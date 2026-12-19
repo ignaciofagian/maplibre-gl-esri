@@ -63,6 +63,21 @@ To change the query, call `setOptions`; it clears the cache and loads the view a
 counties.setOptions({ where: "STATE_NAME = 'Ohio'" });
 ```
 
+### Requests
+
+Requests are made by the source itself, not by MapLibre, so the map's `transformRequest` does not
+apply to them. Pass the same function as `transformRequest` to add a token, headers or cookies to
+every request (the layer's description and each query):
+
+```ts
+const secured = new FeatureLayerSource(layerUrl, {
+  transformRequest: (url) => ({ url, credentials: 'include' }),
+});
+```
+
+A GET receives its URL with the query. Long queries go as POST: then it receives the URL without
+the query, which is sent in the body; a URL it returns with a query of its own keeps it.
+
 ## Exports
 
 | Export | Purpose |
@@ -72,6 +87,7 @@ counties.setOptions({ where: "STATE_NAME = 'Ohio'" });
 | `decodeFeatureCollection(bytes)` | Decodes an `f=pbf` query response. |
 | `featuresToGeoJSON(result, options?)` | Converts a decoded response into GeoJSON features in WGS84, optionally simplified. |
 | `ArcGISError` | The error reported when ArcGIS Server answers with an error object. |
+| `FeatureRequest`, `TransformRequest` | Types of the `transformRequest` option; MapLibre's `RequestParameters` fits `FeatureRequest`. |
 
 ## Documentation
 

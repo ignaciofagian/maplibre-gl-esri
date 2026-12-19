@@ -4,7 +4,7 @@ export type { TierOptions } from './tiles/tier';
 export { tierForZoom } from './tiles/tier';
 export { decodeFeatureCollection, type PbfFeatureResult } from './pbf/feature-collection';
 export { featuresToGeoJSON } from './pbf/to-geojson';
-export { ArcGISError } from './core/request';
+export { ArcGISError, type FeatureRequest, type TransformRequest } from './core/request';
 export type { ParamValue, TimeInstant, TimeValue } from './core/params';
 export type { FeatureMap, UpdatableGeoJSONSource } from './map';
 export type { FeatureDiff } from './source/diff';

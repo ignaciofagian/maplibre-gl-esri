@@ -1,5 +1,5 @@
 import { metersPerPixel } from '../core/mercator';
-import { fetchBinary, fetchJSON } from '../core/request';
+import { fetchBinary, fetchJSON, type TransformRequest } from '../core/request';
 import { decodeFeatureCollection } from '../pbf/feature-collection';
 import { featuresToGeoJSON } from '../pbf/to-geojson';
 import type { Extent } from '../tiles/tile';
@@ -16,6 +16,7 @@ export interface TileRequest {
   /** Records per page when the layer pages (`supportsPagination`); unset sends no paging parameters. */
   pageSize?: number;
   signal?: AbortSignal;
+  transformRequest?: TransformRequest;
 }
 
 export interface TileFeatures {
@@ -47,14 +48,14 @@ const withId = (feature: GeoJSONFeature, objectIdField: string | undefined): Geo
 };
 
 const loadPage = async (request: TileRequest, options: QueryOptions, offset: number): Promise<Page> => {
-  const { url, extent, tier, format, objectIdField, pageSize, signal } = request;
+  const { url, extent, tier, format, objectIdField, pageSize, signal, transformRequest } = request;
   const params = tileQueryParams({ extent, tier, format, objectIdField, page: pageSize ? { offset, count: pageSize } : undefined }, options);
   if (format === 'pbf') {
-    const bytes = await fetchBinary(`${url}/query`, params, signal);
+    const bytes = await fetchBinary(`${url}/query`, params, signal, transformRequest);
     const result = decodeFeatureCollection(bytes);
     return { features: featuresToGeoJSON(result, { tolerance: metersPerPixel(tier) }), records: result.features.length, exceeded: result.exceededTransferLimit, bytes: bytes.byteLength };
   }
-  const { body, bytes } = await fetchJSON<GeoJSONAnswer>(`${url}/query`, params, signal);
+  const { body, bytes } = await fetchJSON<GeoJSONAnswer>(`${url}/query`, params, signal, transformRequest);
   const features = (body.features ?? []).filter((feature) => feature.geometry).map((feature) => withId(feature, objectIdField));
   return { features, records: body.features?.length ?? 0, exceeded: Boolean(body.exceededTransferLimit ?? body.properties?.exceededTransferLimit), bytes };
 };

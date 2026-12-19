@@ -6,6 +6,13 @@ import { viewportImage } from './viewport';
 // Shown until the first image arrives, so the layer exists (and can be styled) at once.
 const EMPTY_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
+/** What `transformRequest` may change in an image request; MapLibre's `RequestParameters` fits. */
+export interface ImageRequest {
+  url: string;
+  credentials?: RequestCredentials;
+  headers?: HeadersInit;
+}
+
 export interface DynamicMapLayerOptions extends ExportOptions {
   /** Milliseconds the map must stay still before a new image is requested (default 150). */
   debounce?: number;
@@ -15,8 +22,18 @@ export interface DynamicMapLayerOptions extends ExportOptions {
   opacity?: number;
   /** The layer to insert this one before. */
   beforeId?: string;
+  /**
+   * Changes each image request before it is sent, as the map's own
+   * `transformRequest` does for tiles: to add a token, or cookies with
+   * `credentials: 'include'`. Passing the map's function draws with the same rules.
+   */
+  transformRequest?: (url: string) => ImageRequest;
   /** Failed requests; aborted ones are not failures. Default: `console.error`. */
   onError?: (error: unknown) => void;
+  /** An image starts loading. A newer view that cancels it keeps loading; `remove` ends it without `onLoad`. */
+  onLoading?: () => void;
+  /** The image of the view is shown, or its request failed. */
+  onLoad?: () => void;
 }
 
 /**
@@ -33,6 +50,7 @@ export class DynamicMapLayer {
   #timer: ReturnType<typeof setTimeout> | undefined;
   #controller: AbortController | undefined;
   #objectUrl: string | undefined;
+  #loading = false;
 
   constructor(id: string, url: string, options: DynamicMapLayerOptions = {}) {
     this.id = id;
@@ -64,6 +82,7 @@ export class DynamicMapLayer {
     const map = this.#map;
     clearTimeout(this.#timer);
     this.#controller?.abort();
+    this.#loading = false;
     this.#revokeImage();
     this.#map = undefined;
     if (!map) return;
@@ -89,12 +108,21 @@ export class DynamicMapLayer {
     const controller = new AbortController();
     this.#controller = controller;
     const view = this.#view(map);
+    if (!this.#loading) {
+      this.#loading = true;
+      this.#options.onLoading?.();
+    }
     try {
-      const image = await fetchImage(imageUrl(this.#url, this.#options, view), controller.signal);
+      const url = imageUrl(this.#url, this.#options, view);
+      const request = this.#options.transformRequest?.(url) ?? { url };
+      const image = await fetchImage(request.url, controller.signal, { credentials: request.credentials, headers: request.headers });
       if (!controller.signal.aborted) this.#show(map, image, view.coordinates);
     } catch (error) {
       if (!controller.signal.aborted) (this.#options.onError ?? console.error)(error);
     }
+    if (controller.signal.aborted) return;
+    this.#loading = false;
+    this.#options.onLoad?.();
   }
 
   #show(map: LayerMap, image: Blob, coordinates: ImageCoordinates): void {
