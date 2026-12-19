@@ -1,0 +1,49 @@
+name: Bug report
+description: Something is drawn incorrectly, is missing, or fails.
+labels: [bug]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - maplibre-gl-esri-renderers
+        - maplibre-gl-esri-dynamic
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Package version and MapLibre GL JS version.
+      placeholder: maplibre-gl-esri-renderers 0.1.0, maplibre-gl 5.6.0
+    validations:
+      required: true
+  - type: input
+    id: service
+    attributes:
+      label: Service URL
+      description: The layer or MapServer URL, if it is public. Remove tokens.
+      placeholder: https://example.com/arcgis/rest/services/Zoning/MapServer/2
+  - type: textarea
+    id: json
+    attributes:
+      label: "`?f=json` snippet"
+      description: |
+        If the service is not public, paste the relevant part of its answer: for renderers,
+        `drawingInfo` (ideally with `returnAdvancedSymbols=true`); for dynamic, the request URL
+        and the response. Remove tokens and anything private.
+      render: json
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens and what you expected
+      description: Include screenshots of MapLibre next to the image the server draws, and the `warnings`, if any.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The smallest code that shows the problem.
+      render: ts

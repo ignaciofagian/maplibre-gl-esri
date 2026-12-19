@@ -1,0 +1,543 @@
+{
+  "symbolLayerDrawing": {
+    "type": "CIMSymbolLayerDrawing",
+    "symbolLayers": [
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 1"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 2"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 3"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 4"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 5"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 6"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 7"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 8"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 9"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 10"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 11"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 12"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 13"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 14"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 15"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 16"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 17"
+      },
+      {
+        "type": "CIMSymbolLayerIdentifier",
+        "symbolLayerName": "Group 18"
+      }
+    ]
+  },
+  "renderer": {
+    "type": "uniqueValue",
+    "field1": "CODE",
+    "field2": "NAME",
+    "fieldDelimiter": ",",
+    "defaultSymbol": {
+      "type": "CIMSymbolReference",
+      "symbol": {
+        "type": "CIMPolygonSymbol",
+        "symbolLayers": [
+          {
+            "type": "CIMSolidStroke",
+            "enable": true,
+            "name": "Group 17",
+            "capStyle": "Round",
+            "joinStyle": "Round",
+            "lineStyle3D": "Strip",
+            "miterLimit": 10,
+            "width": 0.1,
+            "color": [
+              130,
+              130,
+              130,
+              255
+            ]
+          },
+          {
+            "type": "CIMSolidFill",
+            "enable": true,
+            "name": "Group 18",
+            "color": [
+              204,
+              204,
+              204,
+              255
+            ]
+          }
+        ],
+        "angleAlignment": "Map"
+      }
+    },
+    "defaultLabel": "Other",
+    "uniqueValueInfos": [
+      {
+        "symbol": {
+          "type": "CIMSymbolReference",
+          "symbol": {
+            "type": "CIMPolygonSymbol",
+            "symbolLayers": [
+              {
+                "type": "CIMSolidStroke",
+                "enable": true,
+                "name": "Group 1",
+                "capStyle": "Round",
+                "joinStyle": "Round",
+                "lineStyle3D": "Strip",
+                "miterLimit": 10,
+                "width": 0.2,
+                "color": [
+                  230,
+                  200,
+                  120,
+                  255
+                ]
+              },
+              {
+                "type": "CIMSolidFill",
+                "enable": true,
+                "name": "Group 2",
+                "color": [
+                  255,
+                  235,
+                  175,
+                  255
+                ]
+              }
+            ],
+            "angleAlignment": "Map"
+          }
+        },
+        "value": "1,Residential",
+        "label": "Residential"
+      },
+      {
+        "symbol": {
+          "type": "CIMSymbolReference",
+          "symbol": {
+            "type": "CIMPolygonSymbol",
+            "symbolLayers": [
+              {
+                "type": "CIMSolidStroke",
+                "enable": true,
+                "name": "Group 3",
+                "capStyle": "Round",
+                "joinStyle": "Round",
+                "lineStyle3D": "Strip",
+                "miterLimit": 10,
+                "width": 0.1,
+                "color": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              {
+                "type": "CIMHatchFill",
+                "enable": false,
+                "name": "Group 4",
+                "colorLocked": true,
+                "lineSymbol": {
+                  "type": "CIMLineSymbol",
+                  "symbolLayers": [
+                    {
+                      "type": "CIMSolidStroke",
+                      "effects": [
+                        {
+                          "type": "CIMGeometricEffectDashes",
+                          "dashTemplate": [
+                            0.1,
+                            2
+                          ],
+                          "lineDashEnding": "FullPattern",
+                          "controlPointEnding": "NoConstraint"
+                        }
+                      ],
+                      "enable": true,
+                      "capStyle": "Round",
+                      "joinStyle": "Round",
+                      "lineStyle3D": "Strip",
+                      "miterLimit": 10,
+                      "width": 1,
+                      "color": [
+                        255,
+                        0,
+                        0,
+                        255
+                      ]
+                    }
+                  ]
+                },
+                "separation": 2
+              },
+              {
+                "type": "CIMSolidFill",
+                "enable": true,
+                "name": "Group 5",
+                "color": [
+                  204,
+                  63,
+                  63,
+                  255
+                ]
+              }
+            ],
+            "angleAlignment": "Map"
+          },
+          "minScale": 100000
+        },
+        "alternateSymbols": [
+          {
+            "type": "CIMSymbolReference",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "name": "Group 6",
+                  "color": [
+                    255,
+                    79,
+                    79,
+                    255
+                  ]
+                }
+              ],
+              "angleAlignment": "Map"
+            },
+            "maxScale": 100000
+          }
+        ],
+        "value": "2,Commercial",
+        "label": "Commercial"
+      },
+      {
+        "symbol": {
+          "type": "CIMSymbolReference",
+          "symbol": {
+            "type": "CIMPolygonSymbol",
+            "symbolLayers": [
+              {
+                "type": "CIMSolidStroke",
+                "enable": true,
+                "name": "Group 7",
+                "capStyle": "Round",
+                "joinStyle": "Round",
+                "lineStyle3D": "Strip",
+                "miterLimit": 10,
+                "width": 0.1,
+                "color": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              {
+                "type": "CIMHatchFill",
+                "enable": false,
+                "name": "Group 8",
+                "colorLocked": true,
+                "lineSymbol": {
+                  "type": "CIMLineSymbol",
+                  "symbolLayers": [
+                    {
+                      "type": "CIMSolidStroke",
+                      "effects": [
+                        {
+                          "type": "CIMGeometricEffectDashes",
+                          "dashTemplate": [
+                            0.1,
+                            2
+                          ],
+                          "lineDashEnding": "FullPattern",
+                          "controlPointEnding": "NoConstraint"
+                        }
+                      ],
+                      "enable": true,
+                      "capStyle": "Round",
+                      "joinStyle": "Round",
+                      "lineStyle3D": "Strip",
+                      "miterLimit": 10,
+                      "width": 1,
+                      "color": [
+                        255,
+                        0,
+                        0,
+                        255
+                      ]
+                    }
+                  ]
+                },
+                "separation": 2
+              },
+              {
+                "type": "CIMSolidFill",
+                "enable": true,
+                "name": "Group 9",
+                "color": [
+                  255,
+                  115,
+                  115,
+                  255
+                ]
+              }
+            ],
+            "angleAlignment": "Map"
+          },
+          "minScale": 100000
+        },
+        "alternateSymbols": [
+          {
+            "type": "CIMSymbolReference",
+            "symbol": {
+              "type": "CIMPolygonSymbol",
+              "symbolLayers": [
+                {
+                  "type": "CIMSolidFill",
+                  "enable": true,
+                  "name": "Group 10",
+                  "color": [
+                    255,
+                    79,
+                    79,
+                    255
+                  ]
+                }
+              ],
+              "angleAlignment": "Map"
+            },
+            "maxScale": 100000
+          }
+        ],
+        "value": "3,Mixed Use",
+        "label": "Mixed use"
+      },
+      {
+        "symbol": {
+          "type": "CIMSymbolReference",
+          "symbol": {
+            "type": "CIMPolygonSymbol",
+            "symbolLayers": [
+              {
+                "type": "CIMSolidStroke",
+                "enable": true,
+                "name": "Group 11",
+                "capStyle": "Round",
+                "joinStyle": "Round",
+                "lineStyle3D": "Strip",
+                "miterLimit": 10,
+                "width": 0.1,
+                "color": [
+                  150,
+                  130,
+                  200,
+                  255
+                ]
+              },
+              {
+                "type": "CIMSolidFill",
+                "enable": true,
+                "name": "Group 12",
+                "color": [
+                  190,
+                  170,
+                  230,
+                  255
+                ]
+              }
+            ],
+            "angleAlignment": "Map"
+          }
+        },
+        "value": "4,Industrial",
+        "label": "Industrial"
+      },
+      {
+        "symbol": {
+          "type": "CIMSymbolReference",
+          "symbol": {
+            "type": "CIMPolygonSymbol",
+            "symbolLayers": [
+              {
+                "type": "CIMSolidStroke",
+                "enable": true,
+                "name": "Group 13",
+                "capStyle": "Round",
+                "joinStyle": "Round",
+                "lineStyle3D": "Strip",
+                "miterLimit": 10,
+                "width": 0.1,
+                "color": [
+                  137,
+                  205,
+                  102,
+                  255
+                ]
+              },
+              {
+                "type": "CIMSolidFill",
+                "enable": true,
+                "name": "Group 14",
+                "color": [
+                  137,
+                  205,
+                  102,
+                  255
+                ]
+              }
+            ],
+            "angleAlignment": "Map"
+          }
+        },
+        "value": "5,Park",
+        "label": "Park"
+      },
+      {
+        "symbol": {
+          "type": "CIMSymbolReference",
+          "symbol": {
+            "type": "CIMPolygonSymbol",
+            "symbolLayers": [
+              {
+                "type": "CIMSolidStroke",
+                "enable": true,
+                "name": "Group 15",
+                "capStyle": "Round",
+                "joinStyle": "Round",
+                "lineStyle3D": "Strip",
+                "miterLimit": 10,
+                "width": 0.1,
+                "color": [
+                  230,
+                  152,
+                  0,
+                  255
+                ]
+              },
+              {
+                "type": "CIMSolidFill",
+                "enable": true,
+                "name": "Group 16",
+                "color": [
+                  255,
+                  170,
+                  0,
+                  255
+                ]
+              }
+            ],
+            "angleAlignment": "Map"
+          }
+        },
+        "value": "6,Agriculture",
+        "label": "Agriculture"
+      }
+    ]
+  },
+  "scaleSymbols": true,
+  "transparency": 0,
+  "labelingInfo": [
+    {
+      "labelPlacement": "esriServerPolygonPlacementAlwaysHorizontal",
+      "where": null,
+      "labelExpression": "[NAME]",
+      "useCodedValues": true,
+      "symbol": {
+        "type": "CIMSymbolReference",
+        "symbol": {
+          "type": "CIMTextSymbol",
+          "fontFamilyName": "Arial",
+          "fontStyleName": "Bold",
+          "fontType": "Unspecified",
+          "height": 8,
+          "horizontalAlignment": "Center",
+          "verticalAlignment": "Bottom",
+          "symbol": {
+            "type": "CIMPolygonSymbol",
+            "symbolLayers": [
+              {
+                "type": "CIMSolidFill",
+                "enable": true,
+                "color": [
+                  78,
+                  78,
+                  78,
+                  255
+                ]
+              }
+            ]
+          },
+          "haloSize": 1,
+          "haloSymbol": {
+            "type": "CIMPolygonSymbol",
+            "symbolLayers": [
+              {
+                "type": "CIMSolidFill",
+                "enable": true,
+                "color": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "minScale": 50000,
+      "maxScale": 0
+    }
+  ]
+}

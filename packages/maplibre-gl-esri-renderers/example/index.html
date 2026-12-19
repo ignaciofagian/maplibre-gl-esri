@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>maplibre-gl-esri-renderers example</title>
+    <style>
+      html, body, #map { height: 100%; margin: 0; }
+      #panel { position: absolute; top: 10px; left: 10px; z-index: 1; background: #fff; padding: 8px 12px; border-radius: 4px; font: 13px system-ui, sans-serif; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+      #panel label { display: block; }
+      #legend { margin-top: 8px; max-height: calc(100vh - 130px); overflow: auto; }
+      .legend-row { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+      .legend-heading { font-weight: 600; margin-top: 6px; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <div id="panel">
+      <strong id="title">Loading…</strong>
+      <label><input type="radio" name="view" value="client" checked /> MapLibre (this plugin)</label>
+      <label><input type="radio" name="view" value="server" /> ArcGIS server image</label>
+      <div id="legend"></div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

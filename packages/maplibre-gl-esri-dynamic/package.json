@@ -1,0 +1,70 @@
+{
+  "name": "maplibre-gl-esri-dynamic",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Show ArcGIS MapServer dynamic services in MapLibre GL JS: export as tiles or as one image per view, and identify with GeoJSON geometries.",
+  "keywords": [
+    "maplibre",
+    "maplibre-gl",
+    "maplibre-gl-js",
+    "plugin",
+    "arcgis",
+    "esri",
+    "mapserver",
+    "dynamic",
+    "identify"
+  ],
+  "license": "MIT",
+  "author": "Ignacio Fagian",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ignaciofagian/maplibre-gl-esri.git",
+    "directory": "packages/maplibre-gl-esri-dynamic"
+  },
+  "homepage": "https://github.com/ignaciofagian/maplibre-gl-esri/tree/main/packages/maplibre-gl-esri-dynamic#readme",
+  "bugs": {
+    "url": "https://github.com/ignaciofagian/maplibre-gl-esri/issues"
+  },
+  "type": "module",
+  "main": "./dist/maplibre-gl-esri-dynamic.umd.cjs",
+  "module": "./dist/maplibre-gl-esri-dynamic.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/maplibre-gl-esri-dynamic.umd.cjs",
+  "jsdelivr": "./dist/maplibre-gl-esri-dynamic.umd.cjs",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/maplibre-gl-esri-dynamic.js",
+      "require": "./dist/maplibre-gl-esri-dynamic.umd.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "dev": "vite example",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json && tsc -p example/tsconfig.json"
+  },
+  "peerDependencies": {
+    "maplibre-gl": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "maplibre-gl": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "maplibre-gl": "^4.7.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.6",
+    "vitest": "^3.2.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

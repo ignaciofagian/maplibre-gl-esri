@@ -1,0 +1,227 @@
+{
+  "renderer": {
+    "type": "uniqueValue",
+    "field1": "CODE",
+    "field2": "NAME",
+    "fieldDelimiter": ",",
+    "defaultSymbol": {
+      "type": "esriSFS",
+      "style": "esriSFSSolid",
+      "color": [
+        204,
+        204,
+        204,
+        255
+      ],
+      "outline": {
+        "type": "esriSLS",
+        "style": "esriSLSSolid",
+        "color": [
+          130,
+          130,
+          130,
+          255
+        ],
+        "width": 0.1
+      }
+    },
+    "defaultLabel": "Other",
+    "uniqueValueInfos": [
+      {
+        "symbol": {
+          "type": "esriSFS",
+          "style": "esriSFSSolid",
+          "color": [
+            255,
+            235,
+            175,
+            255
+          ],
+          "outline": {
+            "type": "esriSLS",
+            "style": "esriSLSSolid",
+            "color": [
+              230,
+              200,
+              120,
+              255
+            ],
+            "width": 0.2
+          }
+        },
+        "value": "1,Residential",
+        "label": "Residential"
+      },
+      {
+        "symbol": {
+          "type": "esriSFS",
+          "style": "esriSFSHorizontal",
+          "color": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "outline": {
+            "type": "esriSLS",
+            "style": "esriSLSSolid",
+            "color": [
+              255,
+              0,
+              0,
+              255
+            ],
+            "width": 0.1
+          }
+        },
+        "value": "2,Commercial",
+        "label": "Commercial"
+      },
+      {
+        "symbol": {
+          "type": "esriSFS",
+          "style": "esriSFSHorizontal",
+          "color": [
+            225,
+            225,
+            225,
+            255
+          ],
+          "outline": {
+            "type": "esriSLS",
+            "style": "esriSLSSolid",
+            "color": [
+              255,
+              0,
+              0,
+              255
+            ],
+            "width": 0.1
+          }
+        },
+        "value": "3,Mixed Use",
+        "label": "Mixed use"
+      },
+      {
+        "symbol": {
+          "type": "esriSFS",
+          "style": "esriSFSSolid",
+          "color": [
+            190,
+            170,
+            230,
+            255
+          ],
+          "outline": {
+            "type": "esriSLS",
+            "style": "esriSLSSolid",
+            "color": [
+              150,
+              130,
+              200,
+              255
+            ],
+            "width": 0.1
+          }
+        },
+        "value": "4,Industrial",
+        "label": "Industrial"
+      },
+      {
+        "symbol": {
+          "type": "esriSFS",
+          "style": "esriSFSSolid",
+          "color": [
+            137,
+            205,
+            102,
+            255
+          ],
+          "outline": {
+            "type": "esriSLS",
+            "style": "esriSLSSolid",
+            "color": [
+              137,
+              205,
+              102,
+              255
+            ],
+            "width": 0.1
+          }
+        },
+        "value": "5,Park",
+        "label": "Park"
+      },
+      {
+        "symbol": {
+          "type": "esriSFS",
+          "style": "esriSFSSolid",
+          "color": [
+            255,
+            170,
+            0,
+            255
+          ],
+          "outline": {
+            "type": "esriSLS",
+            "style": "esriSLSSolid",
+            "color": [
+              230,
+              152,
+              0,
+              255
+            ],
+            "width": 0.1
+          }
+        },
+        "value": "6,Agriculture",
+        "label": "Agriculture"
+      }
+    ]
+  },
+  "scaleSymbols": true,
+  "transparency": 0,
+  "labelingInfo": [
+    {
+      "labelPlacement": "esriServerPolygonPlacementAlwaysHorizontal",
+      "where": null,
+      "labelExpression": "[NAME]",
+      "useCodedValues": true,
+      "symbol": {
+        "type": "esriTS",
+        "color": [
+          78,
+          78,
+          78,
+          255
+        ],
+        "backgroundColor": null,
+        "borderLineColor": null,
+        "borderLineSize": null,
+        "verticalAlignment": "bottom",
+        "horizontalAlignment": "left",
+        "rightToLeft": false,
+        "angle": 0,
+        "xoffset": 0,
+        "yoffset": 0,
+        "kerning": true,
+        "haloColor": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "haloSize": 1,
+        "font": {
+          "family": "Arial",
+          "size": 8,
+          "style": "normal",
+          "weight": "bold",
+          "decoration": "none"
+        }
+      },
+      "minScale": 50000,
+      "maxScale": 0
+    }
+  ]
+}

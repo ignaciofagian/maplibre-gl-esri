@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+- `layerToStyle` and `drawingInfoToStyle`: an ArcGIS layer's symbology as MapLibre layers and images, with warnings for what is approximated.
+- Renderers: simple, unique value (fields, groups, Arcade), class breaks (normalization, background fill), heatmap.
+- Visual variables: size (by data and by scale), color, opacity and rotation.
+- Esri symbols: fills and hatches, every line dash style, simple markers (including SVG paths), pictures, text.
+- CIM symbols (ArcGIS Pro, `returnAdvancedSymbols=true`): every enabled layer; vector markers from their geometry; dash templates and offsets; markers along lines and inside polygons.
+- CIM 1.x fills and strokes with solid patterns (`CIMFill`, `CIMFilledStroke`), as older services publish them.
+- Labels: Arcade, templates and legacy expressions; placements; `where` clauses; scale ranges; fonts through `textFont`.
+- `sqlToFilter`, `scaleToZoom` and `addStyleImages`.
+- `legend`: each class's label, value or range and swatch (standalone SVG or shapes), groups, the default symbol, visual variable ramps and sizes, heatmaps.

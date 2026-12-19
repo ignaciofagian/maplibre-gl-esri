@@ -1,0 +1,30 @@
+name: Feature request
+description: A renderer, symbol, service option or API that is not supported yet.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - maplibre-gl-esri-renderers
+        - maplibre-gl-esri-dynamic
+        - A new package
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you need and why
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: An example service or `?f=json` snippet
+      description: A public service or a snippet that uses the feature. Remove tokens and anything private.
+      render: json
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>maplibre-gl-esri-dynamic example</title>
+    <style>
+      html, body, #map { height: 100%; margin: 0; }
+      #panel { position: absolute; top: 10px; left: 10px; z-index: 1; background: #fff; padding: 8px 12px; border-radius: 4px; font: 13px system-ui, sans-serif; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+      #panel label { display: block; }
+      #panel select { margin: 4px 0; max-width: 260px; }
+      .identify { max-height: 240px; overflow: auto; font: 12px system-ui, sans-serif; }
+      .identify table { border-collapse: collapse; }
+      .identify td { border-top: 1px solid #eee; padding: 2px 4px; vertical-align: top; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <div id="panel">
+      <strong id="title">Loading…</strong>
+      <div><select id="layer"></select></div>
+      <label><input type="radio" name="mode" value="image" checked /> One image per view</label>
+      <label><input type="radio" name="mode" value="tiles" /> Tiles</label>
+      <small>Click the map to identify.</small>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
