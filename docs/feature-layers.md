@@ -26,7 +26,10 @@ map.on('load', () => {
 `addTo(map, sourceId)` fills the GeoJSON source `sourceId`, and adds an empty one when the map has
 no source with that id, so the style layers can be added before or after it. Call it once the style
 has loaded. The loader first reads the layer's description (`<layer>?f=json`), unless it is passed
-in the `layerInfo` option, then loads the view and loads it again after every `moveend`.
+in the `layerInfo` option, then loads the view and loads it again after every `moveend`. During an
+animated move (`easeTo`, `flyTo`, a wheel zoom) it starts loading as the move slows to a stop, a
+moment before `moveend`; the views the move only passes through are not queried, since the server
+would spend that time on tiles that end up cancelled.
 
 Each feature's `id` is its object id, and its `properties` hold the object id and the fields
 requested in `outFields`. By default no other field is returned.

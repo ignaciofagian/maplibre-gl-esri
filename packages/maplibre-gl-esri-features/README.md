@@ -4,7 +4,8 @@ Loads the features of ArcGIS FeatureServer and MapServer layers into a
 [MapLibre GL JS](https://maplibre.org) GeoJSON source, for the part of the map in view.
 
 The view is covered with Web Mercator tiles of a zoom tier, which are queried in parallel, nearest
-to the center first, and cancelled when they leave the view. Each tile is requested as quantized
+to the center first, and cancelled when they leave the view. An animated move starts loading as
+it slows to a stop, without querying the views it only passes through. Each tile is requested as quantized
 PBF, snapped to one pixel of the tier and simplified to the same pixel on the client, with a
 GeoJSON fallback for layers that do not support PBF. Tiles are cached per tier, each object id is
 shown once, and the previous tier stays on screen until the new one covers the view. The package

@@ -10,8 +10,8 @@ export interface FeatureMap {
   getZoom(): number;
   getSource(id: string): unknown;
   addSource(id: string, source: { type: 'geojson'; data: GeoJSONFeatureCollection }): unknown;
-  on(type: 'moveend', listener: () => void): unknown;
-  off(type: 'moveend', listener: () => void): unknown;
+  on(type: 'move' | 'moveend', listener: () => void): unknown;
+  off(type: 'move' | 'moveend', listener: () => void): unknown;
 }
 
 /** The methods of a MapLibre GeoJSON source that change its features. */

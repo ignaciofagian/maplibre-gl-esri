@@ -11,6 +11,7 @@ import type { LayerInfo } from '../types/esri';
 import type { GeoJSONFeature } from '../types/geojson';
 import { diffFeatures } from './diff';
 import { layerSetup, type LayerSetup } from './layer-setup';
+import { isSettling, type ViewSample } from './motion';
 import { TaskQueue } from './queue';
 
 /** What one load of the view took: from the first tile it asked for to the last. */
@@ -72,6 +73,8 @@ interface Cycle {
 const DEFAULT_CONCURRENCY = 8;
 const DEFAULT_MAX_FEATURES = 250_000;
 const DEFAULT_THROTTLE = 250;
+// Milliseconds between two samples of the view while the map moves.
+const MOVE_SAMPLE_INTERVAL = 100;
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
 // Tokens that fail would fail in GeoJSON too: no point in falling back.
@@ -98,6 +101,8 @@ export class FeatureLayerSource {
   #cycle: Cycle | undefined;
   #renderTimer: ReturnType<typeof setTimeout> | undefined;
   #lastRender = -Infinity;
+  #sample: ViewSample | undefined;
+  #sampledAt = -Infinity;
   #generation = 0;
 
   constructor(url: string, options: FeatureLayerSourceOptions = {}) {
@@ -123,6 +128,7 @@ export class FeatureLayerSource {
     this.#map = map;
     this.#sourceId = sourceId;
     if (!map.getSource(sourceId)) map.addSource(sourceId, { type: 'geojson', data: EMPTY });
+    map.on('move', this.#onMove);
     map.on('moveend', this.#update);
     this.#options.signal?.addEventListener('abort', this.#onAbort, { once: true });
     void this.#start();
@@ -161,6 +167,7 @@ export class FeatureLayerSource {
     this.#shownKeys = new Set();
     this.#cache.clear();
     if (!map) return;
+    map.off('move', this.#onMove);
     map.off('moveend', this.#update);
     const source = map.getSource(this.#sourceId ?? '');
     if (isGeoJSONSource(source)) source.setData(EMPTY);
@@ -186,7 +193,25 @@ export class FeatureLayerSource {
     }
   }
 
+  /**
+   * Loads the view before a move ends once it comes to a stop. Not earlier:
+   * tiles of views the move only passes through would be cancelled, and the
+   * server still spends the time on them.
+   */
+  readonly #onMove = (): void => {
+    const map = this.#map;
+    const now = performance.now();
+    if (!map || now - this.#sampledAt < MOVE_SAMPLE_INTERVAL) return;
+    const sample = { zoom: map.getZoom(), extent: boundsExtent(map.getBounds()) };
+    const previous = this.#sample;
+    this.#sample = sample;
+    this.#sampledAt = now;
+    if (previous && isSettling(previous, sample)) this.#update();
+  };
+
   readonly #update = (): void => {
+    this.#sample = undefined;
+    this.#sampledAt = -Infinity;
     const map = this.#map;
     if (!map || !this.#setup) return;
     const tier = tierForZoom(map.getZoom(), this.#options);

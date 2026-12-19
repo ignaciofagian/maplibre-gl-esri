@@ -13,21 +13,25 @@ const ELSEWHERE = bounds(10.6, -0.3, 10.8, -0.05);
 /** A map with GeoJSON sources whose view the test sets. */
 const fakeMap = (view = ONE_TILE, zoom = 10.5) => {
   const state = { view, zoom };
-  const listeners = new Set<() => void>();
+  const listeners = { move: new Set<() => void>(), moveend: new Set<() => void>() };
   const sources = new Map<string, { setData: ReturnType<typeof vi.fn>; updateData: ReturnType<typeof vi.fn> }>();
   const map = {
     getBounds: () => state.view,
     getZoom: () => state.zoom,
     getSource: (id: string) => sources.get(id),
     addSource: vi.fn((id: string, _source: unknown) => void sources.set(id, { setData: vi.fn(), updateData: vi.fn() })),
-    on: vi.fn((_type: 'moveend', listener: () => void) => void listeners.add(listener)),
-    off: vi.fn((_type: 'moveend', listener: () => void) => void listeners.delete(listener)),
+    on: vi.fn((type: 'move' | 'moveend', listener: () => void) => void listeners[type].add(listener)),
+    off: vi.fn((type: 'move' | 'moveend', listener: () => void) => void listeners[type].delete(listener)),
   } satisfies FeatureMap;
-  const moveTo = (next: typeof view, nextZoom = state.zoom) => {
+  const fire = (type: 'move' | 'moveend', next: typeof view, nextZoom: number) => {
     state.view = next;
     state.zoom = nextZoom;
-    listeners.forEach((listener) => listener());
+    listeners[type].forEach((listener) => listener());
   };
+  /** A frame of an animation. */
+  const moving = (next: typeof view, nextZoom = state.zoom) => fire('move', next, nextZoom);
+  /** The end of a move. */
+  const moveTo = (next: typeof view, nextZoom = state.zoom) => fire('moveend', next, nextZoom);
   const source = () => sources.get('features')!;
   /** The ids the source shows, from its last `setData` and the `updateData` after it. */
   const shown = (): (number | string)[] => {
@@ -42,7 +46,8 @@ const fakeMap = (view = ONE_TILE, zoom = 10.5) => {
     });
     return [...ids].sort((a, b) => Number(a) - Number(b));
   };
-  return { map, listeners, moveTo, source, shown };
+  const listening = () => listeners.move.size + listeners.moveend.size;
+  return { map, listening, moving, moveTo, source, shown };
 };
 
 const square = [0, 0, 0, 9, 9, 9, 0, 0];
@@ -51,7 +56,10 @@ const pbf = (ids: number[], fields = ['OBJECTID']) =>
 
 const create = (options: FeatureLayerSourceOptions = {}) => new FeatureLayerSource(LAYER, { layerInfo: LAYER_INFO, throttle: 0, onError: vi.fn(), ...options });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe('FeatureLayerSource', () => {
   it('adds an empty GeoJSON source when the map has none, and fills an existing one', () => {
@@ -172,6 +180,33 @@ describe('FeatureLayerSource', () => {
     expect(shown()).toEqual([2]);
   });
 
+  it('loads the view before a move ends once it comes to a stop, and keeps those tiles at the end', async () => {
+    vi.useFakeTimers({ toFake: ['performance'] });
+    const { requests } = pendingFetch();
+    const { map, moving, moveTo } = fakeMap(ONE_TILE, 10.5);
+    create().addTo(map, 'features');
+    requests[0]!.resolve(pbf([1]));
+    await flush();
+    // Passing through tier 11 on the way to tier 12 queries nothing.
+    moving(ONE_TILE, 11.2);
+    vi.advanceTimersByTime(100);
+    moving(ONE_TILE, 11.9);
+    vi.advanceTimersByTime(100);
+    moving(ONE_TILE, 12.06);
+    expect(requests).toHaveLength(1);
+    // Samples closer than 100 ms apart do not count.
+    vi.advanceTimersByTime(50);
+    moving(ONE_TILE, 12.08);
+    expect(requests).toHaveLength(1);
+    vi.advanceTimersByTime(50);
+    moving(ONE_TILE, 12.09);
+    const tier12 = requests.slice(1);
+    expect(tier12.length).toBeGreaterThan(0);
+    moveTo(ONE_TILE, 12.1);
+    expect(requests.slice(1)).toEqual(tier12);
+    expect(tier12.some(({ signal }) => signal?.aborted)).toBe(false);
+  });
+
   it('reuses the highest tier above it', async () => {
     const { requests } = pendingFetch();
     const { map, moveTo } = fakeMap(ONE_TILE, 10.5);
@@ -240,22 +275,23 @@ describe('FeatureLayerSource', () => {
 
   it('stops on remove(): aborts, stops following the map and empties the source', async () => {
     const { requests } = pendingFetch();
-    const { map, listeners, source } = fakeMap();
+    const { map, listening, source } = fakeMap();
     const loader = create().addTo(map, 'features');
+    expect(listening()).toBe(2);
     loader.remove();
     expect(requests[0]!.signal?.aborted).toBe(true);
-    expect(listeners.size).toBe(0);
+    expect(listening()).toBe(0);
     expect(source().setData).toHaveBeenLastCalledWith({ type: 'FeatureCollection', features: [] });
     expect(loader.loading).toBe(false);
   });
 
   it('removes itself when its signal aborts', () => {
     const { requests } = pendingFetch();
-    const { map, listeners } = fakeMap();
+    const { map, listening } = fakeMap();
     const controller = new AbortController();
     create({ signal: controller.signal }).addTo(map, 'features');
     controller.abort();
     expect(requests[0]!.signal?.aborted).toBe(true);
-    expect(listeners.size).toBe(0);
+    expect(listening()).toBe(0);
   });
 });
