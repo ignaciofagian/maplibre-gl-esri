@@ -30,8 +30,20 @@ const parseJSON = (text: string): unknown => {
   }
 };
 
+// Longer URLs go as a POST, as esri-leaflet sends them: servers and proxies refuse long query strings.
+const MAX_GET_URL = 2000;
+
+/** A GET, or a POST of the same parameters when the URL is too long for one. */
+const send = (url: string, init: RequestInit): Promise<Response> => {
+  const query = url.indexOf('?');
+  if (url.length <= MAX_GET_URL || query < 0) return fetch(url, init);
+  const headers = new Headers(init.headers);
+  headers.set('Content-Type', 'application/x-www-form-urlencoded');
+  return fetch(url.slice(0, query), { ...init, method: 'POST', headers, body: url.slice(query + 1) });
+};
+
 export const fetchJSON = async <T>(url: string, signal?: AbortSignal): Promise<T> => {
-  const response = await fetch(url, { signal });
+  const response = await send(url, { signal });
   checkStatus(response, url);
   const body: unknown = await response.json();
   if (hasError(body)) throw new ArcGISError(body.error);
@@ -40,7 +52,7 @@ export const fetchJSON = async <T>(url: string, signal?: AbortSignal): Promise<T
 
 /** An image; ArcGIS answers failures to `f=image` with a JSON error instead. */
 export const fetchImage = async (url: string, signal?: AbortSignal, init: RequestInit = {}): Promise<Blob> => {
-  const response = await fetch(url, { ...init, signal });
+  const response = await send(url, { ...init, signal });
   checkStatus(response, url);
   const blob = await response.blob();
   if (blob.type.startsWith('image/')) return blob;

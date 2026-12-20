@@ -67,6 +67,9 @@ const secured = new DynamicMapLayer('secured', service, {
 });
 ```
 
+Requests whose URL passes 2000 characters, such as long `layerDefs`, are sent as a POST of the same
+parameters, since servers and proxies refuse long query strings.
+
 Some services draw symbols at other sizes when the DPI changes. To request what most web map
 libraries do (images in CSS pixels at 96 DPI, whatever the screen), pass `pixelRatio: 1`:
 

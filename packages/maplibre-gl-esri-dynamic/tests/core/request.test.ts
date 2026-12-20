@@ -41,6 +41,18 @@ describe('fetchImage', () => {
     await expect(fetchImage('https://host/export?f=image')).rejects.toMatchObject({ code: 400, details: [] });
   });
 
+  it('posts the parameters when the URL is too long for a GET', async () => {
+    const image = png();
+    const fetch = vi.fn(async (..._: [string, RequestInit]) => response(image));
+    vi.stubGlobal('fetch', fetch);
+    const layerDefs = `layerDefs=${encodeURIComponent(JSON.stringify({ 2: `OBJECTID IN (${Array.from({ length: 500 }, (_, i) => i).join(',')})` }))}`;
+    await expect(fetchImage(`https://host/export?f=image&${layerDefs}`, undefined, { credentials: 'include' })).resolves.toBe(image);
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe('https://host/export');
+    expect(init).toMatchObject({ method: 'POST', credentials: 'include', body: `f=image&${layerDefs}` });
+    expect(new Headers(init.headers).get('Content-Type')).toBe('application/x-www-form-urlencoded');
+  });
+
   it('throws on anything else that is not an image', async () => {
     vi.stubGlobal('fetch', async () => response(new Blob(['<html>'], { type: 'text/html' })));
     await expect(fetchImage('https://host/export?token=secret')).rejects.toThrow('Not an image (text/html) from https://host/export');
