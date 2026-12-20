@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- Point layers queried as PBF draw again: the decoder took a missing geometry type for a polygon, but ArcGIS Server leaves it out for points, its default value.
+
 - `transformRequest` option: changes every request (description, queries, GET and POST) before it is sent, to add a token, headers or cookies (`credentials: 'include'`), as the map's own `transformRequest` does. MapLibre's `RequestParameters` fits its result; `FeatureRequest` and `TransformRequest` are exported.
 
 - An animated move starts loading the view as it slows to a stop, before `moveend`, without querying the views it passes through. `FeatureMap` now also lists the `move` event.

@@ -2,7 +2,7 @@ import { ProtobufReader, WIRE_BYTES } from './reader';
 
 // Field numbers of Esri's FeatureCollection.proto (package esriPBuffer).
 
-/** `GeometryType`: the values the decoder knows. */
+/** `GeometryType`: the values the decoder knows. A point is the default value, so servers leave it out. */
 export const GEOMETRY_POINT = 0;
 export const GEOMETRY_MULTIPOINT = 1;
 export const GEOMETRY_POLYLINE = 2;
@@ -134,8 +134,11 @@ const readFeature = (reader: ProtobufReader): PbfFeature => {
   return feature;
 };
 
+/** A result with what the server leaves out at its default value. */
+const emptyResult = (): PbfFeatureResult => ({ objectIdFieldName: '', geometryType: GEOMETRY_POINT, exceededTransferLimit: false, hasZ: false, hasM: false, fields: [], features: [] });
+
 const readFeatureResult = (reader: ProtobufReader): PbfFeatureResult => {
-  const result: PbfFeatureResult = { objectIdFieldName: '', geometryType: GEOMETRY_POLYGON, exceededTransferLimit: false, hasZ: false, hasM: false, fields: [], features: [] };
+  const result = emptyResult();
   while (!reader.done) {
     const { field, wire } = reader.tag();
     switch (field) {
@@ -173,5 +176,5 @@ export const decodeFeatureCollection = (bytes: Uint8Array): PbfFeatureResult => 
       query.skip(tag.wire);
     }
   }
-  return { objectIdFieldName: '', geometryType: GEOMETRY_POLYGON, exceededTransferLimit: false, hasZ: false, hasM: false, fields: [], features: [] };
+  return emptyResult();
 };

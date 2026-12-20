@@ -119,7 +119,9 @@ export const encodeFeatureCollection = (result: SyntheticResult): Uint8Array =>
     .message(2, (query) =>
       query.message(1, (writer) => {
         writer.string(1, result.objectIdFieldName ?? 'OBJECTID');
-        writer.uint(7, result.geometryType ?? 3);
+        // Proto3 leaves out fields at their default value, as ArcGIS Server does with points.
+        const geometryType = result.geometryType ?? 3;
+        if (geometryType !== 0) writer.uint(7, geometryType);
         writer.message(8, (sr) => sr.uint(1, result.wkid ?? 102100).uint(2, result.wkid === undefined ? 3857 : result.wkid));
         if (result.exceededTransferLimit) writer.uint(9, 1);
         const transform = result.transform;

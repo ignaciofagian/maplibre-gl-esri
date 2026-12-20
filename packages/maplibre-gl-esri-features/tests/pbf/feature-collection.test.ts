@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { decodeFeatureCollection, GEOMETRY_POLYGON, ORIGIN_UPPER_LEFT } from '../../src/pbf/feature-collection';
+import { decodeFeatureCollection, GEOMETRY_POINT, GEOMETRY_POLYGON, ORIGIN_UPPER_LEFT } from '../../src/pbf/feature-collection';
 import { encodeFeatureCollection, ProtobufWriter } from './writer';
 
 const fixture = (name: string) => new Uint8Array(readFileSync(new URL(`../fixtures/${name}`, import.meta.url)));
@@ -36,6 +36,11 @@ describe('decodeFeatureCollection', () => {
       { value: 0.5, index: 1 },
       { value: 2 ** 40, index: 0 },
     ]);
+  });
+
+  it('reads points, whose geometry type the server leaves out', () => {
+    const result = decodeFeatureCollection(encodeFeatureCollection({ geometryType: GEOMETRY_POINT, fields: ['OBJECTID'], features: [{ attributes: [1], coords: [3, 4] }] }));
+    expect(result.geometryType).toBe(GEOMETRY_POINT);
   });
 
   it('answers an empty result for count answers', () => {
