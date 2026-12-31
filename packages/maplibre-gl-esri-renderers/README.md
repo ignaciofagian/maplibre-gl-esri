@@ -16,6 +16,9 @@ vector tile service, or another plugin that loads ArcGIS data.
 
 ## Installation
 
+The package isn't on npm yet. For now, [build it from the repository](https://github.com/ignaciofagian/maplibre-gl-esri#installation).
+Once it's published:
+
 ```sh
 npm install maplibre-gl-esri-renderers
 ```
