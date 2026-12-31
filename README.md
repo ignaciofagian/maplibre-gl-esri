@@ -47,10 +47,21 @@ statistics for the view.
 
 ## Installation
 
+The packages aren't on npm yet. For now, build them from this repository:
+
 ```sh
-npm install maplibre-gl-esri-renderers
-npm install maplibre-gl-esri-dynamic
-npm install maplibre-gl-esri-features
+git clone https://github.com/ignaciofagian/maplibre-gl-esri.git
+cd maplibre-gl-esri
+npm install
+npm run build
+npm pack --workspaces
+```
+
+`npm pack` creates a `.tgz` file for each package. Install the ones you need in your project, with
+`maplibre-gl`:
+
+```sh
+npm install maplibre-gl ../maplibre-gl-esri/maplibre-gl-esri-renderers-0.1.0.tgz
 ```
 
 Each package ships an ES module, a UMD build and TypeScript declarations.

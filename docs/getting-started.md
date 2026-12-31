@@ -14,6 +14,9 @@ layer loaded by tiles. The packages are independent; each section can be used on
 
 ## Installation
 
+The packages aren't on npm yet. For now, [build them from the repository](../README.md#installation).
+Once they're published:
+
 ```sh
 npm install maplibre-gl maplibre-gl-esri-renderers maplibre-gl-esri-dynamic maplibre-gl-esri-features
 ```
